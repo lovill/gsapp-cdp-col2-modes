@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="504" viewBox="0 0 760 504"><style>
+text{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif}
+.t{font-size:14px;fill:#1F1E1D}.ts{font-size:12px;fill:#5F5E5A}.th{font-size:14px;font-weight:500;fill:#1F1E1D}
+.c-purple>rect,.c-purple>circle,rect.c-purple,circle.c-purple{fill:#EEEDFE;stroke:#534AB7}
+.c-purple>.th,.c-purple>.t{fill:#3C3489}.c-purple>.ts{fill:#534AB7}
+.c-teal>rect,.c-teal>circle,rect.c-teal,circle.c-teal{fill:#E1F5EE;stroke:#0F6E56}
+.c-teal>.th,.c-teal>.t{fill:#085041}.c-teal>.ts{fill:#0F6E56}
+.c-coral>rect,.c-coral>circle,rect.c-coral,circle.c-coral{fill:#FAECE7;stroke:#993C1D}
+.c-coral>.th,.c-coral>.t{fill:#712B13}.c-coral>.ts{fill:#993C1D}
+.c-gray>rect,.c-gray>circle,rect.c-gray,circle.c-gray{fill:#F1EFE8;stroke:#5F5E5A}
+.c-gray>.th,.c-gray>.t{fill:#444441}.c-gray>.ts{fill:#5F5E5A}
+</style><rect width="760" height="504" fill="#FFFFFF"/>
+<text x="24" y="30" font-size="15" font-weight="600" fill="#1F1E1D">Heat Commons sits where community data meets tenant use</text>
+<text x="24" y="50" font-size="11.5" fill="#5F5E5A">Illustrative positioning map for a hypothetical capstone; placements are for discussion</text>
+<rect x="110" y="92" width="590" height="360" rx="8" fill="none" stroke="#8A8880"/>
+<line x1="405" x2="405" y1="92" y2="452" stroke="#E3E1DA" stroke-dasharray="4 4"/>
+<line x1="110" x2="700" y1="272" y2="272" stroke="#E3E1DA" stroke-dasharray="4 4"/>
+<text x="110" y="82" font-size="11.5" font-weight="600" fill="#5F5E5A">Used by tenants and communities</text>
+<text x="120" y="440" font-size="11.5" font-weight="600" fill="#5F5E5A">Used by agencies and experts</text>
+<text x="110" y="476" font-size="11.5" font-weight="600" fill="#5F5E5A">Extracted or found data</text>
+<text x="700" y="476" text-anchor="end" font-size="11.5" font-weight="600" fill="#5F5E5A">Community-produced data</text>
+<circle cx="190" cy="400" r="6" fill="#8A8880"/><text x="202" y="404" font-size="11.5" fill="#1F1E1D">Google Environmental Insights Explorer</text>
+<circle cx="250" cy="330" r="6" fill="#8A8880"/><text x="262" y="334" font-size="11.5" fill="#1F1E1D">NYC Heat Vulnerability Index</text>
+<circle cx="400" cy="232" r="6" fill="#8A8880"/><text x="412" y="236" font-size="11.5" fill="#1F1E1D">Forensic Architecture</text>
+<circle cx="600" cy="312" r="6" fill="#8A8880"/><text x="588" y="316" text-anchor="end" font-size="11.5" fill="#1F1E1D">Smart Citizen kit</text>
+<circle cx="560" cy="132" r="6" fill="#8A8880"/><text x="572" y="130" font-size="11.5" fill="#1F1E1D">Anti-Eviction</text><text x="572" y="145" font-size="11.5" fill="#1F1E1D">Mapping Project</text>
+<circle cx="662" cy="196" r="9" fill="#378ADD" fill-opacity="0.25" stroke="#378ADD" stroke-width="2"/>
+<text x="644" y="200" text-anchor="end" font-size="13" font-weight="600" fill="#1F1E1D">Your project: Heat Commons</text>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="512" viewBox="0 0 760 512"><style>
+text{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif}
+.t{font-size:14px;fill:#1F1E1D}.ts{font-size:12px;fill:#5F5E5A}.th{font-size:14px;font-weight:500;fill:#1F1E1D}
+.c-purple>rect,.c-purple>circle,rect.c-purple,circle.c-purple{fill:#EEEDFE;stroke:#534AB7}
+.c-purple>.th,.c-purple>.t{fill:#3C3489}.c-purple>.ts{fill:#534AB7}
+.c-teal>rect,.c-teal>circle,rect.c-teal,circle.c-teal{fill:#E1F5EE;stroke:#0F6E56}
+.c-teal>.th,.c-teal>.t{fill:#085041}.c-teal>.ts{fill:#0F6E56}
+.c-coral>rect,.c-coral>circle,rect.c-coral,circle.c-coral{fill:#FAECE7;stroke:#993C1D}
+.c-coral>.th,.c-coral>.t{fill:#712B13}.c-coral>.ts{fill:#993C1D}
+.c-gray>rect,.c-gray>circle,rect.c-gray,circle.c-gray{fill:#F1EFE8;stroke:#5F5E5A}
+.c-gray>.th,.c-gray>.t{fill:#444441}.c-gray>.ts{fill:#5F5E5A}
+</style><rect width="760" height="512" fill="#FFFFFF"/><defs><marker id="cm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8A8880"/></marker></defs>
+<text x="24" y="28" font-size="15" font-weight="600" fill="#1F1E1D">Class map: every project placed by form of design and mode of computation</text>
+<text x="24" y="48" font-size="11.5" fill="#5F5E5A">Shared Miro frame; Heat Commons example shown; each student adds a sticky and two precedents</text>
+<line x1="284" x2="682" y1="66" y2="66" stroke="#8A8880" marker-start="url(#cm)" marker-end="url(#cm)"/>
+<text x="240" y="70" font-size="11.5" fill="#5F5E5A">Direct</text><text x="736" y="70" text-anchor="end" font-size="11.5" fill="#5F5E5A">Ambient</text>
+<rect x="405" y="100" width="165" height="360" fill="#F1EFE8"/>
+<text x="322.5" y="90" text-anchor="middle" font-size="13" font-weight="600" fill="#1F1E1D">You control it</text>
+<text x="487.5" y="90" text-anchor="middle" font-size="13" font-weight="600" fill="#1F1E1D">Visible to users</text>
+<text x="653.0" y="90" text-anchor="middle" font-size="13" font-weight="600" fill="#1F1E1D">Works in background</text>
+<line x1="24" x2="736" y1="100" y2="100" stroke="#E3E1DA"/><line x1="24" x2="736" y1="136" y2="136" stroke="#E3E1DA"/><line x1="24" x2="736" y1="172" y2="172" stroke="#E3E1DA"/><line x1="24" x2="736" y1="208" y2="208" stroke="#E3E1DA"/><line x1="24" x2="736" y1="244" y2="244" stroke="#E3E1DA"/><line x1="24" x2="736" y1="280" y2="280" stroke="#E3E1DA"/><line x1="24" x2="736" y1="316" y2="316" stroke="#E3E1DA"/><line x1="24" x2="736" y1="352" y2="352" stroke="#E3E1DA"/><line x1="24" x2="736" y1="388" y2="388" stroke="#E3E1DA"/><line x1="24" x2="736" y1="424" y2="424" stroke="#E3E1DA"/><line x1="24" x2="736" y1="460" y2="460" stroke="#E3E1DA"/><text x="24" y="122.0" font-size="13" fill="#1F1E1D">Problem-solving</text><text x="24" y="158.0" font-size="13" fill="#1F1E1D">Critique</text><text x="24" y="194.0" font-size="13" fill="#1F1E1D">Speculation</text><text x="24" y="230.0" font-size="13" fill="#1F1E1D">Informational / educational</text><text x="24" y="266.0" font-size="13" fill="#1F1E1D">Participatory</text><text x="24" y="302.0" font-size="13" fill="#1F1E1D">Investigative / evidentiary</text><text x="24" y="338.0" font-size="13" fill="#1F1E1D">Advocacy / activist</text><text x="24" y="374.0" font-size="13" fill="#1F1E1D">Experiential / poetic</text><text x="24" y="410.0" font-size="13" fill="#1F1E1D">Infrastructural / tool-making</text><text x="24" y="446.0" font-size="13" fill="#5F5E5A">Other (add your own row)</text>
+<g fill="none" stroke="#8A8880" stroke-width="1.25"><path d="M460 276V292" stroke-dasharray="3 3"/><circle cx="460" cy="298" r="4"/><path d="M530 276L538 328"/><path d="M548 270L596 401"/></g>
+<circle cx="600" cy="406" r="6" fill="#8A8880"/><text x="612" y="410" font-size="11.5" fill="#5F5E5A">Smart Citizen kit</text>
+<rect x="428" y="248" width="120" height="28" rx="4" fill="#378ADD" fill-opacity="0.14" stroke="#378ADD" stroke-width="2"/>
+<text x="488" y="266" text-anchor="middle" font-size="13" font-weight="600" fill="#1F1E1D">Heat Commons</text>
+<circle cx="540" cy="334" r="6" fill="#8A8880"/><text font-size="11.5" text-anchor="end" fill="#5F5E5A"><tspan x="530" y="331">Anti-Eviction</tspan><tspan x="530" y="345">Mapping Project</tspan></text>
+<rect x="24" y="474" width="24" height="14" rx="3" fill="#378ADD" fill-opacity="0.14" stroke="#378ADD" stroke-width="1.5"/><text x="56" y="485" font-size="11.5" fill="#5F5E5A">Your project (row = primary form)</text>
+<path d="M290 474V488" stroke="#8A8880" stroke-width="1.25" stroke-dasharray="3 3"/><circle cx="290" cy="492" r="3" fill="none" stroke="#8A8880"/><text x="302" y="485" font-size="11.5" fill="#5F5E5A">Line to second form (3+ dots)</text>
+<circle cx="526" cy="481" r="6" fill="#8A8880"/><text x="540" y="485" font-size="11.5" fill="#5F5E5A">Two closest precedents</text>
+</svg>

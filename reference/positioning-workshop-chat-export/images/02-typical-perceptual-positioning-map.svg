@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="470" viewBox="0 0 680 470"><style>
+text{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif}
+.t{font-size:14px;fill:#1F1E1D}.ts{font-size:12px;fill:#5F5E5A}.th{font-size:14px;font-weight:500;fill:#1F1E1D}
+.c-purple>rect,.c-purple>circle,rect.c-purple,circle.c-purple{fill:#EEEDFE;stroke:#534AB7}
+.c-purple>.th,.c-purple>.t{fill:#3C3489}.c-purple>.ts{fill:#534AB7}
+.c-teal>rect,.c-teal>circle,rect.c-teal,circle.c-teal{fill:#E1F5EE;stroke:#0F6E56}
+.c-teal>.th,.c-teal>.t{fill:#085041}.c-teal>.ts{fill:#0F6E56}
+.c-coral>rect,.c-coral>circle,rect.c-coral,circle.c-coral{fill:#FAECE7;stroke:#993C1D}
+.c-coral>.th,.c-coral>.t{fill:#712B13}.c-coral>.ts{fill:#993C1D}
+.c-gray>rect,.c-gray>circle,rect.c-gray,circle.c-gray{fill:#F1EFE8;stroke:#5F5E5A}
+.c-gray>.th,.c-gray>.t{fill:#444441}.c-gray>.ts{fill:#5F5E5A}
+</style><rect width="680" height="470" fill="#FFFFFF"/><line x1="100" y1="230" x2="580" y2="230" stroke="#D3D1C7" stroke-width="1"/><line x1="340" y1="60" x2="340" y2="400" stroke="#D3D1C7" stroke-width="1"/><text class="ts" x="92" y="234" text-anchor="end">Low price</text><text class="ts" x="588" y="234">High price</text><text class="ts" x="340" y="48" text-anchor="middle">Innovative</text><text class="ts" x="340" y="420" text-anchor="middle">Traditional</text><circle cx="220" cy="130" r="55" fill="none" stroke="#73726C" stroke-width="1" stroke-dasharray="4 4"/><text class="ts" x="220" y="204" text-anchor="middle">White space</text><circle class="c-coral" cx="220" cy="130" r="12" stroke-width="1"/><text class="th" x="220" y="160" text-anchor="middle">You</text><circle class="c-gray" cx="180" cy="300" r="22" stroke-width="0.5"/><text class="ts" x="180" y="304" text-anchor="middle">A</text><circle class="c-gray" cx="250" cy="330" r="30" stroke-width="0.5"/><text class="ts" x="250" y="334" text-anchor="middle">B</text><circle class="c-gray" cx="450" cy="320" r="18" stroke-width="0.5"/><text class="ts" x="450" y="324" text-anchor="middle">C</text><circle class="c-gray" cx="500" cy="140" r="26" stroke-width="0.5"/><text class="ts" x="500" y="144" text-anchor="middle">D</text><circle class="c-gray" cx="420" cy="170" r="14" stroke-width="0.5"/><text class="ts" x="420" y="174" text-anchor="middle">E</text><text class="ts" x="340" y="455" text-anchor="middle">Bubble size = market share (optional)</text></svg>
