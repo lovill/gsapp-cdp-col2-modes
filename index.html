@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#1b2a1e">
+  <title>Modes of design and computation: CDP Colloquium 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300&family=Inter+Tight:wght@700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+  <header class="page-header">
+    <h1>Modes of design and computation</h1>
+    <p class="lede">CDP Colloquium 2 · Positioning. Each student is connected to up to three ranked modes of design and computation. Hover, tap or tab to a student, mode or thread to see its connections.</p>
+  </header>
+
+  <div class="controls">
+    <div class="control">
+      <span class="control-label" id="sort-label">Sort students</span>
+      <div class="segmented" id="sort-toggle" data-control="sort" role="group" aria-labelledby="sort-label">
+        <button type="button" data-value="design" aria-pressed="true">by design</button>
+        <button type="button" data-value="computation" aria-pressed="false">by computation</button>
+      </div>
+    </div>
+    <div class="control">
+      <span class="control-label" id="rank-label">Show modes</span>
+      <div class="segmented" id="rank-filter" data-control="rank" role="group" aria-labelledby="rank-label">
+        <button type="button" data-value="1" aria-pressed="false">Primary</button>
+        <button type="button" data-value="2" aria-pressed="false">Top 2</button>
+        <button type="button" data-value="3" aria-pressed="true">All</button>
+      </div>
+    </div>
+    <div class="legend" aria-label="Thread weight shows rank">
+      <span class="legend-item"><svg width="28" height="10" aria-hidden="true"><line x1="0" y1="5" x2="28" y2="5" stroke-width="2.5"/></svg>rank 1 (primary)</span>
+      <span class="legend-item"><svg width="28" height="10" aria-hidden="true"><line x1="0" y1="5" x2="28" y2="5" stroke-width="1.25"/></svg>rank 2</span>
+      <span class="legend-item"><svg width="28" height="10" aria-hidden="true"><line x1="0" y1="5" x2="28" y2="5" stroke-width="0.6"/></svg>rank 3</span>
+      <span class="legend-item"><span class="legend-bar"><span></span></span>students · primary</span>
+    </div>
+    <button type="button" class="pill-button" id="present-enter">Present</button>
+  </div>
+
+  <div id="warnings" class="warnings" role="status" hidden></div>
+
+  <div class="present-strip" id="present-strip">
+    <div class="present-row">
+      <p class="present-title">Modes of design and computation</p>
+      <div class="present-controls">
+        <div class="segmented" data-control="sort" role="group" aria-label="Sort students">
+          <button type="button" data-value="design" aria-pressed="true">by design</button>
+          <button type="button" data-value="computation" aria-pressed="false">by computation</button>
+        </div>
+        <div class="segmented" data-control="rank" role="group" aria-label="Show modes">
+          <button type="button" data-value="1" aria-pressed="false">Primary</button>
+          <button type="button" data-value="2" aria-pressed="false">Top 2</button>
+          <button type="button" data-value="3" aria-pressed="true">All</button>
+        </div>
+        <button type="button" class="pill-button" id="lights-toggle" aria-pressed="false">Lights down</button>
+        <button type="button" class="pill-button" id="cycle-toggle" aria-pressed="true">Auto-cycle on</button>
+        <button type="button" class="pill-button" id="present-exit">Exit</button>
+      </div>
+    </div>
+    <p class="present-key" id="present-key" aria-live="polite">Each thread links a student to a mode they chose · thicker threads are ranked higher</p>
+  </div>
+  <main id="chart" class="chart"><p class="loading">Loading…</p></main>
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+  <div id="brief-card" class="brief-card" aria-hidden="true" hidden></div>
+
+  <script>
+    // Module scripts and data fetches are blocked on file:// pages, so explain before anything else runs.
+    if (location.protocol === 'file:') {
+      document.getElementById('chart').innerHTML =
+        '<div class="error">This page has to be served over HTTP to load its data. ' +
+        'Run <code>python3 -m http.server</code> in the repository folder and open ' +
+        '<a href="http://localhost:8000">http://localhost:8000</a>.</div>';
+    }
+  </script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

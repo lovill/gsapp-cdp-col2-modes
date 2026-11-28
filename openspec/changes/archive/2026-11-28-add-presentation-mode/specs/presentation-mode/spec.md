@@ -1,0 +1,143 @@
+# Spec Delta
+
+## Purpose
+
+Shows the class map on a projector for an audience that is new to it: the whole map on one 16:9 screen, legible from across a lit room, controllable by a presenter who is talking, and readable on its own while nobody is touching it.
+
+## ADDED Requirements
+
+### Requirement: Enter presentation mode
+The page SHALL provide a visible "Present" control that switches the view to presentation mode. Opening the page with the `#present` fragment SHALL start in presentation mode. Presentation mode SHALL keep the current sort and rank filter.
+
+#### Scenario: Present button
+- **WHEN** the user activates the "Present" control
+- **THEN** the view switches to presentation mode
+- **AND** the address ends in `#present`
+
+#### Scenario: Direct link
+- **WHEN** the page is opened at `index.html#present`
+- **THEN** the view starts in presentation mode, with no extra step
+
+#### Scenario: State carries over
+- **WHEN** the sort is "by computation" and the filter is Top 2, and the user enters presentation mode
+- **THEN** presentation mode shows the students sorted by computation with Top 2 threads
+
+### Requirement: Leave presentation mode
+Pressing Escape, or activating a visible "Exit" control, SHALL return to the normal view with the same sort and rank filter. Leaving SHALL remove the `#present` fragment. The normal view's appearance and behaviour SHALL be the same as if presentation mode had never been used.
+
+#### Scenario: Escape
+- **WHEN** the user presses Escape in presentation mode
+- **THEN** the normal view is shown with the sort and filter that were active in presentation mode
+- **AND** the address no longer ends in `#present`
+
+#### Scenario: Back button
+- **WHEN** the user entered presentation mode with the "Present" control and then uses the browser's back action
+- **THEN** the normal view is shown
+
+### Requirement: Whole map on one 16:9 screen
+In presentation mode, every student, every mode, the column titles, the axis captions and the controls SHALL be visible at once, with no page scrolling, in a 16:9 window of 1280×720 CSS pixels or larger.
+
+#### Scenario: 1280×720
+- **WHEN** presentation mode is shown in a 1280×720 window
+- **THEN** all 25 students, all 9 design modes and all 10 computation modes are fully visible
+- **AND** the page has no vertical or horizontal scroll
+
+#### Scenario: Larger screen
+- **WHEN** presentation mode is shown in a 1920×1080 window
+- **THEN** the map scales up to use the screen and everything stays visible without scrolling
+
+### Requirement: Projection palette
+Presentation mode SHALL use the light Day canopy palette from `DESIGN.md` by default. A visible "lights down" switch SHALL change presentation mode to the dark Night canopy palette and back. The normal view SHALL keep Night canopy regardless of this switch.
+
+#### Scenario: Default palette
+- **WHEN** the user enters presentation mode for the first time in a session
+- **THEN** the map is shown on a light ground with the Day canopy colours
+
+#### Scenario: Lights down
+- **WHEN** the user activates the "lights down" switch
+- **THEN** presentation mode shows the Night canopy colours
+- **AND** activating it again returns to Day canopy
+
+#### Scenario: Normal view unaffected
+- **WHEN** the user switches lights down, then leaves presentation mode
+- **THEN** the normal view is shown in Night canopy, as before
+
+### Requirement: Reading key for a new audience
+Presentation mode SHALL show the page title and a one-line reading key that explains, without a presenter, what a thread means and what its thickness means.
+
+#### Scenario: Key visible
+- **WHEN** presentation mode is shown
+- **THEN** a single line on screen states that each thread links a student to a mode they chose, and that thicker threads are ranked higher
+
+### Requirement: Legible from across a room
+In presentation mode at 1280×720, column titles SHALL be at least 22px tall, axis captions and mode labels at least 15px, and student labels at least 13px. Every rank-3 thread SHALL be drawn at least 1px wide, with ranks still distinguishable by width. All text SHALL meet WCAG AA contrast (4.5 : 1) in both palettes.
+
+#### Scenario: Sizes at 1280×720
+- **WHEN** presentation mode is shown at 1280×720
+- **THEN** "Modes of design" renders at 22px or larger and "student 1" at 13px or larger
+
+#### Scenario: Faint threads
+- **WHEN** presentation mode is shown with the filter set to All
+- **THEN** every rank-3 thread is at least 1px wide on screen
+- **AND** rank-1 threads are visibly thicker than rank-2, and rank-2 than rank-3
+
+#### Scenario: Tooltip
+- **WHEN** the presenter hovers a thread in presentation mode
+- **THEN** the tooltip text is at least 15px
+
+### Requirement: Presenter keyboard shortcuts
+In presentation mode, the keys `1`, `2` and `3` SHALL set the rank filter to Primary, Top 2 and All, and `D` and `C` SHALL sort by design and by computation. Shortcuts SHALL update the visible controls to match. Key presses with Ctrl, Alt or Meta held SHALL be ignored. Shortcuts SHALL have no effect in the normal view.
+
+#### Scenario: Building up the view
+- **WHEN** the presenter presses `1`, then `3`
+- **THEN** the map shows only primary threads, then all threads, with the same animations as the on-screen controls
+- **AND** the rank filter control shows Primary, then All, as selected
+
+#### Scenario: Sort by key
+- **WHEN** the presenter presses `C`
+- **THEN** the students re-sort by computation, animated as with the sort toggle
+
+#### Scenario: Browser shortcuts untouched
+- **WHEN** the presenter presses Ctrl+1 or Cmd+C
+- **THEN** the view does not change
+
+### Requirement: Idle auto-cycle
+When presentation mode has had no keyboard, pointer or touch input for 30 seconds, the view SHALL highlight each student in turn in the current column order, for about 5 seconds each, using the normal student highlight under the current filter. Any input SHALL stop the cycle and clear its highlight, and the cycle SHALL restart after another 30 idle seconds. The cycle SHALL never run in the normal view.
+
+#### Scenario: Starts when left alone
+- **WHEN** presentation mode receives no input for 30 seconds
+- **THEN** the first student in the current order is highlighted with its threads and modes
+- **AND** about 5 seconds later the highlight moves to the next student, and after the last it wraps to the first
+
+#### Scenario: Presenter takes over
+- **WHEN** the cycle is running and the presenter moves the pointer or presses a key
+- **THEN** the cycle stops and the view returns to its unhighlighted state (or to what the input itself highlights)
+
+#### Scenario: Follows the current view
+- **WHEN** the sort is "by computation" and the filter is Primary while the cycle runs
+- **THEN** students are visited in the by-computation order, and each highlight shows only primary threads
+
+### Requirement: Caption names the cycled student
+While the auto-cycle highlights a student, presentation mode SHALL show a caption with the student's label and their modes on each side, in rank order, under the current filter, so the audience can read it without hovering.
+
+#### Scenario: Caption content
+- **WHEN** the cycle highlights student 20 with the filter set to All
+- **THEN** the caption reads student 20, design: Enabling, Advocacy / activist, and computation: Generating
+
+### Requirement: Cycle can be turned off and held
+Presentation mode SHALL provide a visible control, and the `A` key, to turn the auto-cycle off and on. The cycle SHALL be on by default. A highlight the presenter pinned by tapping or clicking SHALL hold, and the cycle SHALL NOT start while it is pinned.
+
+#### Scenario: Turn off
+- **WHEN** the presenter presses `A` and then leaves the view idle for 60 seconds
+- **THEN** no student is highlighted by the cycle
+
+#### Scenario: Pinned highlight holds
+- **WHEN** the presenter taps student 7 to pin its highlight and then leaves the view idle
+- **THEN** student 7 stays highlighted and the cycle does not start until the pin is cleared
+
+### Requirement: Reduced motion
+When the user prefers reduced motion, presentation mode SHALL still cycle highlights and apply shortcuts, but highlight changes and re-sorts SHALL happen without animated transitions.
+
+#### Scenario: Reduced motion cycle
+- **WHEN** reduced motion is preferred and the cycle moves to the next student
+- **THEN** the highlight switches instantly, without a fade

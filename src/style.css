@@ -1,0 +1,433 @@
+/* Night canopy. Tokens and rules come from DESIGN.md. */
+:root {
+  color-scheme: dark;
+
+  /* Chrome */
+  --color-night-ground: #1b2a1e;
+  --color-moonlit: #eef2ea;
+  --color-lichen: #a9b6a8;
+  --color-understory: #26362a;
+  --color-haze: #3d4f41;
+
+  /* Data */
+  --color-canopy-night: #263d29;
+  --color-lit-canopy: #7fb35a;
+  --color-canopy-leaf: #e6f0dc;
+  --color-river-night: #163f43;
+  --color-lit-river: #5cc3cb;
+  --color-river-shallows: #dcf1f1;
+  --color-crown-night: #2d3a1c;
+  --color-sunlit-crown: #c3d35e;
+  --color-crown-light: #f0f3d8;
+  --color-crown-haze: #bfc59f;
+  --color-sunlit-thread: #9cbf45;
+
+  /* Status */
+  --color-warning-line: #c9a24a;
+  --color-warning-wash: #2f2a17;
+  --color-warning-ink: #f0d58f;
+  --color-error-line: #d0705a;
+  --color-error-wash: #3a1f19;
+  --color-error-ink: #f5c2b5;
+
+  /* Typography */
+  --font-display: 'Inter Tight', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-serif: 'Cormorant Garamond', 'EB Garamond', Georgia, serif;
+  --font-ui: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --tracking-ui: -0.02em;
+
+  --radius-full: 100px;
+  --radius-panel: 12px;
+  --duration-highlight: 150ms;
+  --thread-opacity: 0.42;
+
+  /* Aliases */
+  --ink: var(--color-moonlit);
+  --muted: var(--color-lichen);
+  --line: var(--color-haze);
+  --bg: var(--color-night-ground);
+  --surface: var(--color-understory);
+  --design-fill: var(--color-canopy-night);
+  --design-stroke: var(--color-lit-canopy);
+  --design-ink: var(--color-canopy-leaf);
+  --comp-fill: var(--color-river-night);
+  --comp-stroke: var(--color-lit-river);
+  --comp-ink: var(--color-river-shallows);
+  --student-fill: var(--color-crown-night);
+  --student-stroke: var(--color-sunlit-crown);
+  --student-ink: var(--color-crown-light);
+  --student-name-ink: var(--color-crown-haze);
+  --thread: var(--color-sunlit-thread);
+  --focus: var(--color-sunlit-crown);
+
+  font-family: var(--font-ui);
+  letter-spacing: var(--tracking-ui);
+  line-height: 1.2;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--bg); }
+
+body {
+  margin: 0 auto;
+  max-width: 1120px;
+  padding: 48px 24px 48px;
+}
+
+/* ---- masthead ------------------------------------------------------------ */
+
+.page-header { display: flex; flex-direction: column; gap: 14px; margin-bottom: 48px; }
+
+.page-header h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 56px;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.lede {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: 22px;
+  line-height: 1.1;
+  letter-spacing: 0;
+  color: var(--muted);
+  max-width: 60ch;
+}
+
+@media (max-width: 640px) {
+  body { padding: 32px 16px 48px; }
+  .page-header { margin-bottom: 32px; }
+  .page-header h1 { font-size: 32px; }
+}
+
+/* ---- controls ------------------------------------------------------------ */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  margin-bottom: 24px;
+  font-size: 13px;
+}
+
+.control { display: flex; align-items: center; gap: 8px; }
+.control-label { color: var(--muted); }
+
+.segmented {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  background: var(--surface);
+  border-radius: var(--radius-full);
+}
+
+.segmented button {
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: 1.1;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--ink);
+  padding: 5px 12px;
+  cursor: pointer;
+}
+.segmented button:hover { background: var(--line); }
+.segmented button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.segmented button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: 12px; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.legend-item line { stroke: var(--thread); stroke-opacity: 0.8; }
+.legend-bar {
+  display: inline-block; width: 28px; height: 5px; border-radius: 2px; overflow: hidden;
+  background: color-mix(in srgb, var(--design-stroke) 35%, transparent);
+}
+.legend-bar span { display: block; width: 40%; height: 100%; border-radius: 2px; background: var(--design-stroke); }
+
+/* ---- messages -------------------------------------------------------------- */
+
+.warnings {
+  border: 1px solid var(--color-warning-line);
+  background: var(--color-warning-wash);
+  color: var(--color-warning-ink);
+  border-radius: var(--radius-panel);
+  padding: 10px 14px;
+  margin-bottom: 24px;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.warnings p, .warnings summary { margin: 0; font-weight: 500; cursor: default; }
+.warnings summary { cursor: pointer; }
+.warnings ul { margin: 6px 0 0; padding-left: 18px; }
+
+.loading { color: var(--muted); font-size: 13px; }
+
+.error {
+  border: 1px solid var(--color-error-line);
+  background: var(--color-error-wash);
+  color: var(--color-error-ink);
+  border-radius: var(--radius-panel);
+  padding: 14px;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.error code { font-size: 12px; }
+.error a { color: inherit; }
+
+/* ---- chart ------------------------------------------------------------------ */
+
+.chart { overflow-x: auto; }
+.viz { display: block; width: 100%; min-width: 760px; height: auto; }
+.viz text { font-family: var(--font-ui); letter-spacing: var(--tracking-ui); }
+
+.col-title { font-size: 15px; font-weight: 500; fill: var(--ink); text-anchor: middle; }
+.col-end { font-size: 12px; fill: var(--muted); text-anchor: middle; }
+
+.link .thread {
+  fill: none;
+  stroke: var(--thread);
+  stroke-opacity: var(--thread-opacity);
+  transition: stroke-opacity var(--duration-highlight);
+}
+.link .hit { fill: none; stroke: transparent; stroke-width: 8; pointer-events: stroke; }
+.link.is-off { pointer-events: none; }
+.link.is-off .hit { pointer-events: none; }
+
+.node { cursor: default; outline: none; transition: opacity var(--duration-highlight); }
+.node .pill { stroke-width: 0.75; }
+.node:focus-visible .pill { stroke-width: 2.5; }
+
+.mode.side-design .pill { fill: var(--design-fill); stroke: var(--design-stroke); }
+.mode.side-design .mode-label { fill: var(--design-ink); }
+.mode.side-design .bar-total { fill: color-mix(in srgb, var(--design-stroke) 35%, transparent); }
+.mode.side-design .bar-primary { fill: var(--design-stroke); }
+
+.mode.side-computation .pill { fill: var(--comp-fill); stroke: var(--comp-stroke); }
+.mode.side-computation .mode-label { fill: var(--comp-ink); }
+.mode.side-computation .bar-total { fill: color-mix(in srgb, var(--comp-stroke) 35%, transparent); }
+.mode.side-computation .bar-primary { fill: var(--comp-stroke); }
+
+.mode-label { font-size: 13px; font-weight: 500; }
+.mode-count { font-size: 11px; fill: var(--muted); text-anchor: end; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.bar-bg { fill: var(--line); }
+.mode.is-empty .pill { stroke-dasharray: 3 2; }
+.mode.is-empty .mode-label { opacity: 0.6; }
+
+.student .pill { fill: var(--student-fill); stroke: var(--student-stroke); }
+.student-label { font-size: 12.5px; font-weight: 500; fill: var(--student-ink); text-anchor: middle; }
+.student-name { font-size: 10px; fill: var(--student-name-ink); text-anchor: middle; }
+
+/* ---- highlight ------------------------------------------------------------ */
+
+.has-hot .node:not(.is-hot) { opacity: 0.18; }
+.has-hot .link:not(.is-hot) .thread { stroke-opacity: 0.06; }
+.has-hot .link.is-hot .thread { stroke-opacity: 0.95; }
+.node.is-hot .pill { stroke-width: 1.75; }
+
+/* ---- tooltip -------------------------------------------------------------- */
+
+.tooltip {
+  position: fixed;
+  z-index: 10;
+  pointer-events: none;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 12px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.tooltip[hidden] { display: none; }
+
+/* ---- brief card: a highlighted student's project brief --------------------- */
+
+.brief-card {
+  position: fixed;
+  z-index: 9;
+  pointer-events: none;
+  width: 260px;
+  padding: 10px 14px 12px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 0.75px solid var(--student-stroke);
+  border-radius: 12px;
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: 18px;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+.brief-card[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .node, .link .thread { transition: none; }
+}
+
+/* ---- pill buttons (Present, lights, cycle, exit) ------------------------- */
+
+.pill-button {
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: inherit;
+  line-height: 1.1;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 7px 14px;
+  cursor: pointer;
+}
+.pill-button:hover { background: var(--line); }
+.pill-button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+.pill-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+#present-enter { margin-left: auto; }
+
+/* ---- presentation mode (DESIGN.md "Presentation") ---------------------------
+   html.present switches the layout and the projection palette (Day canopy);
+   html.present.lights-down returns to Night canopy. The normal view's tokens
+   above are untouched, so leaving the mode restores it exactly. */
+
+.present-strip { display: none; }
+
+html.present {
+  color-scheme: light;
+
+  /* Day canopy */
+  --bg: #ffffff;
+  --ink: #1b2a1e;
+  --muted: #56645a;
+  --line: #d5dccf;
+  --surface: #f2f4ef;
+  --design-fill: #e6f0dc;
+  --design-stroke: #2f6b2a;
+  --design-ink: #1f4d22;
+  --comp-fill: #dcf1f1;
+  --comp-stroke: #1b7c83;
+  --comp-ink: #0b4b50;
+  --student-fill: #f0f3d8;
+  --student-stroke: #73862a;
+  --student-ink: #4b5a12;
+  --student-name-ink: #5d6b20;
+  --thread: #2c5a3a;
+  --thread-opacity: 0.55;
+  --focus: #2f6b2a;
+}
+
+html.present.lights-down {
+  color-scheme: dark;
+
+  /* Night canopy, as in :root */
+  --bg: var(--color-night-ground);
+  --ink: var(--color-moonlit);
+  --muted: var(--color-lichen);
+  --line: var(--color-haze);
+  --surface: var(--color-understory);
+  --design-fill: var(--color-canopy-night);
+  --design-stroke: var(--color-lit-canopy);
+  --design-ink: var(--color-canopy-leaf);
+  --comp-fill: var(--color-river-night);
+  --comp-stroke: var(--color-lit-river);
+  --comp-ink: var(--color-river-shallows);
+  --student-fill: var(--color-crown-night);
+  --student-stroke: var(--color-sunlit-crown);
+  --student-ink: var(--color-crown-light);
+  --student-name-ink: var(--color-crown-haze);
+  --thread: var(--color-sunlit-thread);
+  --thread-opacity: 0.5;
+  --focus: var(--color-sunlit-crown);
+}
+
+/* layout: a strip, then the chart filling the rest of the window */
+html.present,
+html.present body { height: 100%; overflow: hidden; }
+
+html.present body {
+  max-width: none;
+  margin: 0;
+  padding: 12px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+html.present .page-header,
+html.present .controls,
+html.present .warnings { display: none; }
+
+html.present .present-strip { display: flex; flex-direction: column; gap: 6px; flex: none; }
+
+.present-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+}
+
+.present-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.present-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; }
+
+.present-key {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: 22px;
+  line-height: 1.1;
+  letter-spacing: 0;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* the cycle caption is data, so it takes the UI face */
+.present-key.is-caption {
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 22px;
+  letter-spacing: var(--tracking-ui);
+  color: var(--ink);
+}
+
+html.present .chart { flex: 1; min-height: 0; overflow: hidden; display: flex; }
+html.present .viz { flex: 1; width: 100%; height: 100%; min-width: 0; }
+
+/* sizes in SVG user units; the 1560 x 800 viewBox renders at about 0.785 px
+   per unit at 1280 x 720, so these land at or above the spec's minimums
+   (titles 22px, captions and mode labels 15px, students 13px). */
+html.present .col-title { font-size: 30px; }
+html.present .col-end { font-size: 20px; }
+html.present .mode-label { font-size: 20px; }
+html.present .mode-count { font-size: 15px; }
+html.present .student-label { font-size: 17.5px; }
+
+html.present .link.rank-1 .thread { stroke-width: 4; }
+html.present .link.rank-2 .thread { stroke-width: 2.5; }
+html.present .link.rank-3 .thread { stroke-width: 1.5; }
+html.present .node .pill { stroke-width: 1; }
+html.present .node.is-hot .pill { stroke-width: 2.25; }
+html.present .node:focus-visible .pill { stroke-width: 3; }
+
+html.present .tooltip { font-size: 16px; padding: 6px 10px; }
+html.present .brief-card { width: 340px; font-size: 22px; padding: 12px 16px 14px; }

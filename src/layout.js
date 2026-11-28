@@ -1,0 +1,123 @@
+// Layout: column order, student sort and geometry. Pure module (no D3).
+
+const RANK_WEIGHT = { 1: 3, 2: 2, 3: 1 };
+
+/**
+ * Top-to-bottom position of a mode in its column.
+ * Design runs questioning (top) -> resolving (bottom), so its canonical
+ * resolving -> questioning order is reversed. Computation runs direct (top)
+ * -> ambient (bottom), same as its canonical order.
+ */
+export function visualIndex(mode, total) {
+  return mode.side === 'design' ? total - 1 - mode.index : mode.index;
+}
+
+/**
+ * Order students by their rank-1 mode on `side` (following the column's
+ * top-to-bottom order), then by the rank-weighted mean position of all
+ * their modes on that side, then by label. Students with no mode on that
+ * side go last.
+ */
+export function sortStudents(students, side, total) {
+  const key = (s) => {
+    const entries = s[side];
+    if (!entries.length) return [Infinity, Infinity];
+    const primary = entries.find((e) => e.rank === 1) ?? entries[0];
+    let sum = 0;
+    let weight = 0;
+    for (const e of entries) {
+      const w = RANK_WEIGHT[e.rank] ?? 1;
+      sum += w * visualIndex(e.mode, total);
+      weight += w;
+    }
+    return [visualIndex(primary.mode, total), sum / weight];
+  };
+  const keys = new Map(students.map((s) => [s, key(s)]));
+  const collator = new Intl.Collator(undefined, { numeric: true });
+  return [...students].sort((a, b) => {
+    const [a0, a1] = keys.get(a);
+    const [b0, b1] = keys.get(b);
+    if (a0 !== b0) return a0 - b0;
+    if (a1 !== b1) return a1 - b1;
+    return collator.compare(a.label, b.label);
+  });
+}
+
+/**
+ * Fixed geometry for the SVG, in viewBox units.
+ * `variant` is 'page' (the normal, near-square view) or 'present' (a wide
+ * layout that fits a 16:9 projector screen below the presentation strip).
+ */
+export function geometry(studentCount, modeCounts, variant = 'page') {
+  if (variant === 'present') {
+    const top = 110;
+    const bodyHeight = 640;
+    return {
+      variant,
+      width: 1560,
+      top,
+      bodyHeight,
+      totalHeight: top + bodyHeight + 50,
+      rowH: bodyHeight / Math.max(1, studentCount),
+      design: { x: 30, w: 340 },
+      students: { x: 640, w: 280 },
+      computation: { x: 1190, w: 340 },
+      modePillH: 54,
+      studentPillH: 23,
+      // text placement inside pills and around columns
+      titleY: 40,
+      endY: 82,
+      endBelow: 40,
+      modePad: 22,
+      modeLabelY: 25,
+      modeBarY: 35,
+      modeCountY: 41,
+      studentLabelY: 17,
+      // presentation pills show the project title only
+      studentTitleY: null,
+      studentNameY: null,
+    };
+  }
+  const width = 1000;
+  const top = 96;
+  const rowH = 40;
+  const minModeStep = 60;
+  const height = Math.max(studentCount * rowH, Math.max(...modeCounts) * minModeStep);
+  return {
+    variant: 'page',
+    width,
+    top,
+    bodyHeight: height,
+    totalHeight: top + height + 48,
+    rowH,
+    design: { x: 30, w: 200 },
+    students: { x: 395, w: 210 },
+    computation: { x: 770, w: 200 },
+    modePillH: 46,
+    studentPillH: 34,
+    titleY: 30,
+    endY: 56,
+    endBelow: 32,
+    modePad: 18,
+    modeLabelY: 19,
+    modeBarY: 30,
+    modeCountY: 36,
+    // two-line pill: project title, then the student's name; a pill with
+    // one line centres it at studentLabelY
+    studentLabelY: 21.5,
+    studentTitleY: 15,
+    studentNameY: 28,
+  };
+}
+
+/** y centre of the i-th of n items spread evenly over the body height. */
+export function spreadY(i, n, g) {
+  const step = g.bodyHeight / n;
+  return g.top + step * (i + 0.5);
+}
+
+/** Horizontal cubic Bezier between two points. */
+export function threadPath(x0, y0, x1, y1) {
+  const mx = (x0 + x1) / 2;
+  return `M${x0},${y0}C${mx},${y0} ${mx},${y1} ${x1},${y1}`;
+}

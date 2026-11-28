@@ -1,26 +1,26 @@
-student,design mode,computation mode
-student 1,Enabling,Analog
-student 2,Participatory,Mapping
-student 3,Investigative / evidentiary,Fabricating
-student 4,Enabling,Networking
-student 5,Enabling,Sensing
-student 6,Advocacy / activist,Analog
-student 7,Problem-solving,Tool-making
-student 8,Investigative / evidentiary,Mapping
-student 9,Critique,Sensing
-student 10,Problem-solving,Networking
-student 11,Investigative / evidentiary,Networking
-student 12,Advocacy / activist,Mapping
-student 13,Speculation,Sensing
-student 14,Participatory,Analog
-student 15,Informational / educational,Automating
-student 16,Experiential / poetic,Simulating
-student 17,Informational / educational,Mapping
-student 18,Experiential / poetic,Tool-making
-student 19,Enabling,Automating
-student 20,Enabling,Generating
-student 21,Experiential / poetic,Sensing
-student 22,Participatory,Analog
-student 23,Speculation,Networking
-student 24,Enabling,Automating
-student 25,Enabling,Networking
+student,project title,project brief,design mode 1,design mode 2,design mode 3,computation mode 1,computation mode 2,computation mode 3
+student 1,Impossible Gardens,A toolkit of analog and simulated planting schemes that help residents grow food on rooftops deemed structurally unfit.,Enabling,Informational / educational,Problem-solving,Analog,Generating,Simulating
+student 2,Commons Cartography,A neighborhood mapping workshop where residents chart the shared spaces they use but nobody officially owns.,Participatory,,,Mapping,,
+student 3,Silt Witness,Fabricated river sensors collect sediment evidence to contest an upstream developer's environmental claims.,Investigative / evidentiary,Enabling,Advocacy / activist,Fabricating,Sensing,Tool-making
+student 4,Mesh After Midnight,A speculative community network that keeps a block connected when the city grid goes dark.,Enabling,Speculation,Problem-solving,Networking,,
+student 5,Listening Stoops,Low-cost sound sensors let tenants document and respond to noise in their own buildings.,Enabling,,,Sensing,,
+student 6,Heat Ledger,Hand-drawn and simulated heat maps expose which blocks are left out of the city's cooling plans.,Advocacy / activist,,,Analog,Tool-making,Simulating
+student 7,Shadow Zoning,A generative tool that teaches planners how future towers will steal light from existing parks.,Problem-solving,Speculation,Informational / educational,Tool-making,Generating,
+student 8,Vacant Testimony,A forensic map of empty lots that traces their histories through public records and photographs.,Investigative / evidentiary,,,Mapping,,
+student 9,Unbuilt Promises,Sensor-equipped fabricated markers mark the sites of public housing that was promised and never delivered.,Critique,Advocacy / activist,Informational / educational,Sensing,Fabricating,
+student 10,Routes of Least Resistance,A network analysis tool that helps delivery cyclists find safer paths through dense traffic.,Problem-solving,,,Networking,Tool-making,
+student 11,Follow the Cable,An investigation into who owns the fiber lines running beneath the borough and where they lead.,Investigative / evidentiary,,,Networking,Tool-making,
+student 12,Tidal Elegies,A series of generated and hand-drawn maps that mourn shorelines lost to rising water.,Advocacy / activist,Experiential / poetic,,Mapping,Generating,Analog
+student 13,Weather Parliament,Residents use air sensors to debate and vote on speculative futures for their polluted corridor.,Speculation,Critique,Participatory,Sensing,,
+student 14,Kitchen Table Robots,Families co-design small automated helpers from household materials during weekend workshops.,Participatory,Enabling,,Analog,Generating,Automating
+student 15,Benefits Without Borders,An automated assistant that walks newcomers through public benefit forms in their own language.,Informational / educational,Participatory,Advocacy / activist,Automating,,
+student 16,Dream Atlas,A simulated city that rearranges its streets according to the recorded dreams of its residents.,Experiential / poetic,,,Simulating,Mapping,Generating
+student 17,Water Under the City,An educational map of the buried streams that still flow beneath Manhattan.,Informational / educational,,,Mapping,,
+student 18,Soft Machines,A generative instrument that turns the movement of crowds into ambient sound.,Experiential / poetic,,,Tool-making,Generating,
+student 19,Rent Watch Bot,An automated alert system that warns tenants of illegal rent increases in real time.,Enabling,Advocacy / activist,,Automating,,
+student 20,Counter Renderings,Generated alternative visions of rezoning proposals that center the residents they would displace.,Enabling,Advocacy / activist,,Generating,,
+student 21,Breathing Facades,Fabricated wall panels sense air quality and gently pulse to make invisible pollution felt.,Experiential / poetic,Participatory,Advocacy / activist,Sensing,Tool-making,Fabricating
+student 22,The People's Archive,A community-built archive of photographs and stories documenting a block's changing storefronts.,Participatory,Investigative / evidentiary,Enabling,Analog,Archiving,
+student 23,Ghost Infrastructure,A speculative investigation of the networks that would have existed had the abandoned subway lines been finished.,Speculation,Investigative / evidentiary,,Networking,Generating,Analog
+student 24,Permit Pilot,An automated tool that guides small business owners through the city's maze of building permits.,Enabling,,,Automating,,
+student 25,Futures Exchange,A speculative network where neighbors trade skills and tools to imagine a post-ownership economy.,Enabling,Speculation,,Networking,Tool-making,
