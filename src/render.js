@@ -1,5 +1,5 @@
 // SVG rendering, transitions and highlighting for the connected view.
-import { geometry, sortStudents, spreadY, threadPath, visualIndex } from './layout.js';
+import { cardPosition, geometry, sortStudents, spreadY, threadPath, usageLevel, visualIndex } from './layout.js';
 
 const RANK_WIDTH = { 1: 2.5, 2: 1.25, 3: 0.6 };
 const SORT_MS = 600;
@@ -31,17 +31,15 @@ function ms(duration) {
  * @param {object} [options.geometry]  from layout.geometry(); defaults to the page layout
  * @param {'design'|'computation'} [options.sort]
  * @param {number} [options.maxRank]
- * @param {boolean} [options.pinOnClick]  mouse clicks pin a highlight, as touch taps do
  * @param {(pinned: boolean) => void} [options.onPinChange]
  * @param {HTMLElement} [options.card]  element that shows a highlighted student's project brief
- * @returns {{ setSort, setRankFilter, highlightStudent, studentOrder, isPinned, state, destroy }}
+ * @returns {{ setSort, setRankFilter, highlightStudent, studentOrder, isPinned, unpin, state, destroy }}
  */
 export function createView(d3, container, data, tooltip, options = {}) {
   const { designModes, computationModes, students, links } = data;
   const modesBySide = { design: designModes, computation: computationModes };
   const allModes = [...designModes, ...computationModes];
   const g = options.geometry ?? geometry(students.length, [designModes.length, computationModes.length]);
-  const pinOnClick = !!options.pinOnClick;
   const card = options.card ?? null;
 
   const state = { sort: options.sort ?? 'design', maxRank: options.maxRank ?? 3, pinned: null };
@@ -110,8 +108,6 @@ export function createView(d3, container, data, tooltip, options = {}) {
 
   // ---- mode pills ----------------------------------------------------------
   const pad = g.modePad; // clears the fully rounded pill ends
-  const barW = g.design.w - 2 * pad;
-  const barMax = Math.max(1, ...allModes.map((m) => links.filter((l) => l.mode === m).length));
 
   const modeSel = modeLayer
     .selectAll('g.mode')
@@ -128,9 +124,6 @@ export function createView(d3, container, data, tooltip, options = {}) {
     });
   modeSel.append('rect').attr('class', 'pill').attr('width', g.design.w).attr('height', g.modePillH).attr('rx', g.modePillH / 2);
   modeSel.append('text').attr('class', 'mode-label').attr('x', pad).attr('y', g.modeLabelY).text((m) => m.label);
-  modeSel.append('rect').attr('class', 'bar-bg').attr('x', pad).attr('y', g.modeBarY).attr('width', barW * 0.55).attr('height', 5).attr('rx', 2);
-  modeSel.append('rect').attr('class', 'bar-total').attr('x', pad).attr('y', g.modeBarY).attr('height', 5).attr('rx', 2);
-  modeSel.append('rect').attr('class', 'bar-primary').attr('x', pad).attr('y', g.modeBarY).attr('height', 5).attr('rx', 2);
   modeSel.append('text').attr('class', 'mode-count').attr('x', g.design.w - pad).attr('y', g.modeCountY);
 
   // ---- student pills -------------------------------------------------------
@@ -175,17 +168,16 @@ export function createView(d3, container, data, tooltip, options = {}) {
     }
   }
 
-  function updateCounts(animate) {
-    const t = animate ? d3.transition().duration(ms(FILTER_MS)) : null;
+  // Usage gradient: each mode's fill brightens with its share of the busiest
+  // mode's count under the filter, on one scale for both columns. The colour
+  // and its animation live in CSS (`--usage`), so palettes re-colour it.
+  function updateCounts() {
     const counts = (m) => {
       const ls = byMode.get(m.id);
       return { total: ls.length, primary: ls.filter((l) => l.rank === 1).length };
     };
-    const scale = (n) => (barW * 0.55 * n) / barMax;
-    const total = modeSel.select('.bar-total');
-    const primary = modeSel.select('.bar-primary');
-    (t ? total.transition(t) : total).attr('width', (m) => scale(counts(m).total));
-    (t ? primary.transition(t) : primary).attr('width', (m) => scale(counts(m).primary));
+    const busiest = Math.max(0, ...allModes.map((m) => byMode.get(m.id).length));
+    modeSel.style('--usage', (m) => usageLevel(counts(m).total, busiest).toFixed(3));
     modeSel.select('.mode-count').text((m) => {
       const c = counts(m);
       return `${c.total} · ${c.primary} primary`;
@@ -206,7 +198,9 @@ export function createView(d3, container, data, tooltip, options = {}) {
   // ---- highlight -----------------------------------------------------------
   // `cardStudent` is set only for a student highlight; every other highlight,
   // and clearing, hides the brief card.
+  let litNodes = null; // node ids lit by the current highlight
   function highlight(nodeIds, linkIds, cardStudent = null) {
+    litNodes = nodeIds;
     svg.classed('has-hot', !!nodeIds);
     modeSel.classed('is-hot', (m) => !!nodeIds?.has(m.id));
     studentSel.classed('is-hot', (s) => !!nodeIds?.has(s.id));
@@ -221,7 +215,11 @@ export function createView(d3, container, data, tooltip, options = {}) {
   }
 
   // ---- brief card ------------------------------------------------------------
-  const CARD_GAP = 12;
+  // The student's name, then the brief. It sits in the corridor between the two
+  // mode columns (under the pill, or above it near the bottom), so it never
+  // covers a mode pill.
+  const CARD_MAX_W = g.variant === 'present' ? 420 : 360;
+  const CARD_GAP = 8;
   const EDGE = 8;
   let cardStudent = null;
 
@@ -232,30 +230,42 @@ export function createView(d3, container, data, tooltip, options = {}) {
       card.hidden = true;
       return;
     }
-    card.textContent = cardStudent.brief;
+    const name = document.createElement('p');
+    name.className = 'brief-card-name';
+    name.textContent = cardStudent.name;
+    const text = document.createElement('p');
+    text.className = 'brief-card-text';
+    text.textContent = cardStudent.brief;
+    card.replaceChildren(name, text);
     card.hidden = false;
     placeCard();
   }
 
-  // Next to the pill (right, or left if there's no room), vertically centred on
-  // it, and kept inside the visible part of the chart.
   function placeCard() {
     if (!card || !cardStudent) return;
     const pill = studentSel.filter((d) => d === cardStudent).select('.pill').node();
-    if (!pill) return;
-    const p = pill.getBoundingClientRect();
+    const designPill = modeSel.filter((m) => m.side === 'design').select('.pill').node();
+    const compPill = modeSel.filter((m) => m.side === 'computation').select('.pill').node();
+    if (!pill || !designPill || !compPill) return;
     const c = container.getBoundingClientRect();
-    const minX = Math.max(c.left, 0) + EDGE;
-    const maxX = Math.min(c.right, window.innerWidth) - EDGE;
-    const minY = Math.max(c.top, 0) + EDGE;
-    const maxY = Math.min(c.bottom, window.innerHeight) - EDGE;
-    const w = card.offsetWidth;
-    const h = card.offsetHeight;
-    let x = p.right + CARD_GAP;
-    if (x + w > maxX) x = p.left - CARD_GAP - w;
-    x = Math.max(minX, Math.min(x, maxX - w));
-    let y = p.top + p.height / 2 - h / 2;
-    y = Math.max(minY, Math.min(y, maxY - h));
+    const corridor = { left: designPill.getBoundingClientRect().right, right: compPill.getBoundingClientRect().left };
+    const bounds = {
+      left: Math.max(c.left, 0),
+      right: Math.min(c.right, window.innerWidth),
+      top: Math.max(c.top, 0),
+      bottom: Math.min(c.bottom, window.innerHeight),
+    };
+    const width = Math.max(0, Math.min(CARD_MAX_W, corridor.right - corridor.left - 2 * EDGE));
+    card.style.width = `${width}px`;
+    const { x, y } = cardPosition({
+      pill: pill.getBoundingClientRect(),
+      corridor,
+      bounds,
+      width,
+      height: card.offsetHeight,
+      gap: CARD_GAP,
+      edge: EDGE,
+    });
     card.style.left = `${x}px`;
     card.style.top = `${y}px`;
   }
@@ -300,13 +310,26 @@ export function createView(d3, container, data, tooltip, options = {}) {
     if (was !== !!d) options.onPinChange?.(!!d);
   }
 
-  // Touch taps always pin; mouse and pen clicks pin only with `pinOnClick`.
-  const pins = (e) => e.pointerType === 'touch' || pinOnClick;
+  // A tap or a primary-button click pins a highlight; it holds until the same
+  // element or empty space is tapped or clicked again (or Escape, via unpin()).
+  const pins = (e) => e.button === 0;
 
-  function bind(sel, compute, onShow) {
+  // While pinned, a lit student shows its brief on hover or focus without
+  // changing the pinned highlight; leaving returns to the pin's own card.
+  let pinnedCard = null;
+  const peek = (s) => {
+    if (litNodes?.has(s.id)) showCard(s);
+  };
+  const unpeek = () => showCard(pinnedCard);
+
+  function bind(sel, compute, onShow, isStudent = false) {
     sel
       .on('pointerenter', (e, d) => {
-        if (e.pointerType === 'touch' || state.pinned) return;
+        if (e.pointerType === 'touch') return;
+        if (state.pinned) {
+          if (isStudent) peek(d);
+          return;
+        }
         highlight(...compute(d));
         onShow?.(e, d);
       })
@@ -315,7 +338,11 @@ export function createView(d3, container, data, tooltip, options = {}) {
         onShow?.(e, d);
       })
       .on('pointerleave', (e) => {
-        if (e.pointerType === 'touch' || state.pinned) return;
+        if (e.pointerType === 'touch') return;
+        if (state.pinned) {
+          if (isStudent) unpeek();
+          return;
+        }
         clear();
         hideTooltip();
       })
@@ -323,44 +350,47 @@ export function createView(d3, container, data, tooltip, options = {}) {
         if (!pins(e)) return;
         e.stopPropagation();
         if (state.pinned === d) {
-          setPinned(null);
-          clear();
-          hideTooltip();
+          resetHighlight();
         } else {
           setPinned(d);
           highlight(...compute(d));
+          pinnedCard = cardStudent;
           if (onShow) onShow(e, d);
           else hideTooltip();
         }
       });
   }
 
-  bind(studentSel, forStudent);
+  bind(studentSel, forStudent, null, true);
   bind(modeSel, forMode);
   bind(linkSel, forLink, showTooltip);
 
-  // Keyboard: focus applies the same highlight as hover.
-  studentSel.on('focus', (e, s) => highlight(...forStudent(s))).on('blur', () => state.pinned || clear());
-  modeSel.on('focus', (e, m) => highlight(...forMode(m))).on('blur', () => state.pinned || clear());
+  // Keyboard: focus applies the same highlight as hover; while pinned, focusing
+  // a lit student only shows its brief.
+  studentSel
+    .on('focus', (e, s) => (state.pinned ? peek(s) : highlight(...forStudent(s))))
+    .on('blur', () => (state.pinned ? unpeek() : clear()));
+  modeSel
+    .on('focus', (e, m) => state.pinned || highlight(...forMode(m)))
+    .on('blur', () => state.pinned || clear());
 
-  // A tap (or, with pinOnClick, a click) on empty space clears a pinned highlight.
+  // A tap or click on empty space clears a pinned highlight.
   svg.on('pointerup', (e) => {
-    if (pins(e) && state.pinned) {
-      setPinned(null);
-      clear();
-      hideTooltip();
-    }
+    if (pins(e) && state.pinned) resetHighlight();
   });
 
   function resetHighlight() {
     setPinned(null);
+    pinnedCard = null;
     clear();
     hideTooltip();
   }
 
   // ---- initial render ------------------------------------------------------
   updateAdjacency();
-  updateCounts(false);
+  updateCounts();
+  // fills animate on filter changes only, not on first paint
+  requestAnimationFrame(() => svg.classed('is-ready', true));
   updateLinkVisibility(false);
 
   // ---- public API ----------------------------------------------------------
@@ -390,7 +420,7 @@ export function createView(d3, container, data, tooltip, options = {}) {
       state.maxRank = maxRank;
       resetHighlight();
       updateAdjacency();
-      updateCounts(true);
+      updateCounts();
       updateLinkVisibility(true);
     },
     /** Highlight one student as hovering it would; null clears. Ignored while a highlight is pinned. */
@@ -407,6 +437,10 @@ export function createView(d3, container, data, tooltip, options = {}) {
     },
     isPinned() {
       return !!state.pinned;
+    },
+    /** Clear a pinned highlight (Escape on the normal page). */
+    unpin() {
+      if (state.pinned) resetHighlight();
     },
     get state() {
       return { sort: state.sort, maxRank: state.maxRank };

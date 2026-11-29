@@ -73,7 +73,9 @@ Each data category is a **fill / stroke / ink** triad: a dark fill, a lit stroke
 | Crown Light on Crown Night | 10.7 : 1 |
 | Crown Haze on Crown Night (student name) | 6.8 : 1 |
 | Moonlit Mist on Night Ground (brief card) | 13.3 : 1 |
-| Lichen counts on Canopy Night / River Night | 5.6 / 5.4 : 1 |
+| Count numerals (label ink) on Canopy Night / River Night | 10.0 / 9.8 : 1 |
+| Label and count ink on the brightest usage fill, design / computation | 4.7 / 4.7 : 1 |
+| Lichen (card name) on Night Ground | 7.1 : 1 |
 | Lit Canopy on Canopy Night (non-text) | 4.8 : 1 |
 | Lit River on River Night (non-text) | 5.5 : 1 |
 | Sunlit Crown on Crown Night (non-text) | 7.4 : 1 |
@@ -145,7 +147,7 @@ Each data category is a **fill / stroke / ink** triad: a dark fill, a lit stroke
 | chart pills (modes, students) | fully rounded (height / 2) |
 | buttons, toggles | 100px |
 | panels (warnings, error) | 12px |
-| tooltip, count bars | 4px / 2px |
+| tooltip | 4px |
 
 ### Layout
 
@@ -175,7 +177,9 @@ The shape and type match a toggle segment: 100px radius, Inter 13px, 7px × 14px
 ### Mode Pill
 **Role:** One mode of design (left) or computation (right)
 
-A fully rounded pill with a 0.75px stroke. Design modes use a Canopy Night fill, a Lit Canopy stroke and Canopy Leaf text. Computation modes use a River Night fill, a Lit River stroke and River Shallows text. The label is Inter 13px/500. A count bar sits inside: the 2px-radius track is Haze, the total is the stroke colour at 35%, and the primary count is the solid stroke colour. Count numerals are Inter 11px Lichen, tabular. A mode with no students gets a `3 2` dashed stroke and its label at 60% opacity.
+A fully rounded pill with a 0.75px stroke. Design modes use a Canopy Night fill, a Lit Canopy stroke and Canopy Leaf text. Computation modes use a River Night fill, a Lit River stroke and River Shallows text. The label is Inter 13px/500. Count numerals ("8 · 1 primary") are Inter 11px tabular, in the same ink as the label.
+
+**Usage fill.** The fill brightens with how many students use the mode under the current rank filter: it is mixed toward the stroke colour by `usage × limit`, where `usage` is the mode's count divided by the busiest mode's count (one scale for both columns). The limit is the most the label ink allows at 4.5 : 1: design 45% and computation 39% in Night canopy, design 39% and computation 45% in Day canopy. The fill animates over 200ms when the filter changes (none under reduced motion). There is no count bar. A mode with no students gets a `3 2` dashed stroke and its label at 60% opacity.
 
 ### Student Pill
 **Role:** One student in the middle column
@@ -192,10 +196,12 @@ A cubic curve in Sunlit Thread `#9cbf45` at 0.42 opacity. Width encodes rank: pr
 
 Unconnected nodes fade to 0.18 opacity and unconnected threads to 0.06. Connected threads rise to 0.95. Connected pills thicken to a 1.75px stroke, or 2.5px on keyboard focus. Transitions take 150ms and are disabled under `prefers-reduced-motion`.
 
-### Legend
-**Role:** Explains thread weight and bar encoding
+**Pinning.** A click or tap on a mode, student or thread pins its highlight, so hover no longer replaces it. Clicking the same element or empty space releases it, and so does Escape on the normal page (in presentation mode Escape exits). While a highlight is pinned, hovering or tabbing to one of its lit students shows that student's brief card without changing the highlight. Students outside the highlight do nothing.
 
-Inline items in Inter 12px Lichen, with 6px vertical and 14px horizontal gaps. Thread samples are drawn in Sunlit Thread at matching widths. A 28×5px bar sample shows the total versus primary split.
+### Legend
+**Role:** Explains thread weight and the usage fill
+
+Inline items in Inter 12px Lichen, with 6px vertical and 14px horizontal gaps. Thread samples are drawn in Sunlit Thread at matching widths. A 28×10px pill sample, filled with a gradient from the design fill to its brightest usage fill, is labelled "mode fill: fewer → more students".
 
 ### Tooltip
 **Role:** Exact counts or names on hover
@@ -205,7 +211,7 @@ The background is Moonlit Mist `#eef2ea` with Night Ground Inter 12px text. It i
 ### Brief Card
 **Role:** A highlighted student's project brief
 
-Appears next to a student's pill whenever that student is highlighted: hover, keyboard focus, a pinned tap or click, or the auto-cycle. It holds only the brief, with no title, name or modes, since the pill and the highlighted threads already show those. The brief is set in Cormorant Garamond Light 18px/1.2 so it reads as prose next to the sans labels. The card is 260px wide on the Night Ground with Moonlit Mist text, a 0.75px Sunlit Crown border (the student stroke, tying it to its pill) and a 12px radius like the warning panel. It sits 12px to the right of the pill, vertically centred, flips to the left when there's no room, and stays inside the visible chart. It doesn't take pointer events, has no arrow or shadow, and doesn't appear for a student with no brief.
+Appears whenever a student is highlighted: hover, keyboard focus, a pinned tap or click, hovering a lit student inside a pinned highlight, or the auto-cycle. It holds the student's **name** (Inter 500, 12px, Lichen) and then the **brief** (Cormorant Garamond Light 18px/1.2, Moonlit Mist), and nothing else: the pill and the highlighted threads already show the title and modes. The card sits on the Night Ground with a 0.75px Sunlit Crown border (the student stroke, tying it to its pill), a 12px radius like the warning panel, and 10 × 14px padding. **Placement:** it lives in the corridor between the two mode columns and never covers a mode pill. It is centred under the pill, 8px below it, or 8px above it when there is no room below, and shifted sideways only as far as needed to stay inside the corridor (8px from each mode column). Its width is the corridor minus 16px, at most 360px on the page and 420px in presentation mode. It may cover the next few students; it takes no pointer events, so they can still be hovered. It has no arrow or shadow and doesn't appear for a student with no brief.
 
 ### Warning / Error Panel
 **Role:** CSV validation messages and load failures
@@ -270,7 +276,7 @@ The page runs top to bottom in one column. The masthead (title and serif lede) s
 **Example Component Prompts**
 
 1. Create a segmented toggle: pill capsule with a 100px radius on a #26362a track and a 4px gap. The active segment is #eef2ea with #1b2a1e text and inactive segments are transparent with #eef2ea text. Labels are Inter 13px at -0.02em with 5px × 12px padding.
-2. Create a design-mode pill: fully rounded, #263d29 fill, 0.75px #7fb35a stroke, label in Inter 13px/500 #e6f0dc. Inside sits a count bar with a #3d4f41 track, the total in #7fb35a at 35%, and the primary count in solid #7fb35a.
+2. Create a design-mode pill: fully rounded, #263d29 fill, 0.75px #7fb35a stroke, label in Inter 13px/500 #e6f0dc. Its fill brightens toward #7fb35a with usage, up to a 45% mix (#4e723f) for the busiest mode; count numerals are Inter 11px #e6f0dc.
 3. Create a masthead on #1b2a1e: title in Inter Tight 700 56px, line-height 0.92, -0.03em, #eef2ea, flush left. Below it, a lede in Cormorant Garamond Light 22px #a9b6a8, max 60ch.
 4. Create threads: cubic curves in #9cbf45 at 0.42 opacity, with width set by rank. On hover, connected threads go to 0.95 and everything unconnected fades to 0.06 over 150ms.
 
@@ -410,7 +416,9 @@ The roles are the same as Night canopy, with the triads inverted: pale fills, de
 | Student label on student fill | 6.7 | 10.7 |
 | Student name on student fill (normal view only) | 5.2 | 6.8 |
 | Brief card text on ground | 15.0 | 13.3 |
-| Count numerals on design / computation fill | 5.3 / 5.3 | 5.6 / 5.5 |
+| Count numerals on design / computation fill (label ink) | 8.3 / 8.4 | 10.0 / 9.8 |
+| Label and count ink on the brightest usage fill | 4.7 / 4.7 | 4.7 / 4.7 |
+| Brief card name (muted) on ground | 6.2 | 7.1 |
 
 ## Presentation
 
@@ -436,7 +444,7 @@ The page becomes one 16:9 screen with no scrolling: a strip at the top, then the
 | Threads, rank 1 / 2 / 3 | 4 / 2.5 / 1.5 | about 3.1 / 2.0 / 1.2px |
 | Pill stroke: rest / highlighted / keyboard focus | 1 / 2.25 / 3 | |
 | Tooltip | 16px, padding 6 × 10px | |
-| Brief card | 22px Cormorant Garamond Light, 340px wide, padding 12 × 16px | 22px |
+| Brief card | name Inter 500 16px, brief Cormorant Garamond Light 22px; up to 420px wide; padding 12 × 16px | 16px / 22px |
 
 ### Auto-cycle
 After 30 seconds with no keyboard, pointer or touch input, each student in the current column order is highlighted in turn for 5 seconds, using the normal highlight and that student's brief card. Any input stops it. A pinned highlight (click or tap) holds and prevents it. The **Auto-cycle** button or `A` turns it off and on.

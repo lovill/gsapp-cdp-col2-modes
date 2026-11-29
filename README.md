@@ -5,6 +5,8 @@ An interactive class map for CDP Colloquium 2 (Positioning workshop). Each stude
 - **Sort students** by design or by computation. Students are grouped by their primary mode, and within a group they lean toward where their other modes sit.
 - **Show modes**: Primary / Top 2 / All filters threads and counts by rank.
 - **Hover, tap or tab** to a student, mode or thread to highlight its connections. Hovering a mode also lights up the modes its students use on the other side.
+- **Click or tap** a mode, student or thread to hold its highlight. While it's held, hover (or tab to) the lit students to read their names and briefs. Click it again, click empty space or press **Escape** to release it.
+- **Mode fill** shows how many students use each mode: the brighter the pill, the more students, on one scale for both columns. It follows the Primary / Top 2 / All filter.
 
 Static HTML + [D3](https://d3js.org) loaded from a CDN. There is no build step and no npm install.
 

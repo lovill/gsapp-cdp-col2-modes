@@ -102,7 +102,6 @@ async function main() {
         geometry: geometry(data.students.length, modeCounts, present ? 'present' : 'page'),
         sort: state.sort,
         maxRank: state.maxRank,
-        pinOnClick: present,
         card: briefCard,
         onPinChange: (pinned) => presentation.onPinChange(pinned),
       });
@@ -119,6 +118,13 @@ async function main() {
   });
   showSelected('sort', state.sort);
   showSelected('rank', state.maxRank);
+
+  // Escape releases a pinned highlight on the normal page. In presentation
+  // mode Escape exits instead (present.js), which rebuilds the view.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || document.documentElement.classList.contains('present')) return;
+    view?.unpin();
+  });
 
   presentation.start();
 }

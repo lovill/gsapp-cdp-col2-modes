@@ -154,3 +154,46 @@ test('a student without a title is ordered by name among titles', () => {
   ]);
   assert.deepEqual(labels(sortStudents(students, 'design', 9)), ['Alley Light', 'Maya', 'Zebra Crossings']);
 });
+
+// ---- usage level and card position --------------------------------------------
+import { usageLevel, cardPosition } from '../src/layout.js';
+
+test('usageLevel is the share of the busiest mode', () => {
+  assert.equal(usageLevel(10, 10), 1);
+  assert.equal(usageLevel(2, 10), 0.2);
+  assert.equal(usageLevel(0, 10), 0);
+  assert.equal(usageLevel(0, 0), 0);
+});
+
+// corridor 250..830 (between the mode columns), chart visible 0..1100 x 0..900
+const corridor = { left: 250, right: 830 };
+const bounds = { left: 0, right: 1100, top: 0, bottom: 900 };
+const pillAt = (top, left = 430, right = 650) => ({ left, right, top, bottom: top + 36 });
+const inside = ({ x }, width) => x >= corridor.left && x + width <= corridor.right;
+
+test('card sits centred under a mid-column pill', () => {
+  const p = cardPosition({ pill: pillAt(400), corridor, bounds, width: 360, height: 90 });
+  assert.equal(p.x, 540 - 180);
+  assert.equal(p.y, 436 + 8);
+});
+
+test('card shifts but stays inside the corridor', () => {
+  const p = cardPosition({ pill: pillAt(400, 700, 820), corridor, bounds, width: 360, height: 90 });
+  assert.ok(inside(p, 360));
+  assert.equal(p.x + 360, corridor.right - 8);
+});
+
+test('card flips above the last pill', () => {
+  const p = cardPosition({ pill: pillAt(840), corridor, bounds, width: 360, height: 90 });
+  assert.equal(p.y, 840 - 8 - 90);
+});
+
+test('card never crosses the corridor edges, for any pill position', () => {
+  for (const left of [260, 400, 600, 760]) {
+    for (const top of [0, 300, 860]) {
+      const p = cardPosition({ pill: pillAt(top, left, left + 60), corridor, bounds, width: 360, height: 90 });
+      assert.ok(inside(p, 360), `pill at ${left},${top}: card x ${p.x}`);
+      assert.ok(p.y >= 0 && p.y + 90 <= 900);
+    }
+  }
+});

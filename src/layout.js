@@ -70,7 +70,6 @@ export function geometry(studentCount, modeCounts, variant = 'page') {
       endBelow: 40,
       modePad: 22,
       modeLabelY: 25,
-      modeBarY: 35,
       modeCountY: 41,
       studentLabelY: 17,
       // presentation pills show the project title only
@@ -100,7 +99,6 @@ export function geometry(studentCount, modeCounts, variant = 'page') {
     endBelow: 32,
     modePad: 18,
     modeLabelY: 19,
-    modeBarY: 30,
     modeCountY: 36,
     // two-line pill: project title, then the student's name; a pill with
     // one line centres it at studentLabelY
@@ -120,4 +118,30 @@ export function spreadY(i, n, g) {
 export function threadPath(x0, y0, x1, y1) {
   const mx = (x0 + x1) / 2;
   return `M${x0},${y0}C${mx},${y0} ${mx},${y1} ${x1},${y1}`;
+}
+
+/** Share of the busiest mode's count, 0..1 (0 when nothing is connected). */
+export function usageLevel(total, max) {
+  if (!(max > 0) || !(total > 0)) return 0;
+  return Math.min(1, total / max);
+}
+
+/**
+ * Where to put the brief card, in screen pixels. It is centred under the pill
+ * (or above it when there is no room below), kept inside the corridor between
+ * the two mode columns and inside `bounds`, so it never covers a mode pill.
+ * Rects are {left, right, top, bottom}. Returns {x, y}.
+ */
+export function cardPosition({ pill, corridor, bounds, width, height, gap = 8, edge = 8 }) {
+  const minX = Math.max(corridor.left, bounds.left) + edge;
+  const maxX = Math.min(corridor.right, bounds.right) - edge - width;
+  const centre = (pill.left + pill.right) / 2;
+  const x = Math.max(minX, Math.min(centre - width / 2, maxX));
+
+  const minY = bounds.top + edge;
+  const maxY = bounds.bottom - edge - height;
+  let y = pill.bottom + gap;
+  if (y > maxY) y = pill.top - gap - height;
+  y = Math.max(minY, Math.min(y, maxY));
+  return { x, y };
 }
