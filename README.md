@@ -1,4 +1,4 @@
-# Modes of design and computation
+# CDP Col2 FA26: Modes of Design & Computation
 
 An interactive class map for CDP Colloquium 2 (Positioning workshop). Each student's project is drawn in the middle column and connected to up to three ranked **modes of design** (left) and **modes of computation** (right). Thread weight shows rank, and third choices are dashed.
 

@@ -78,7 +78,7 @@ export function createView(d3, container, data, tooltip, options = {}) {
   const bottom = g.top + g.bodyHeight;
   const headers = [
     { x: g.design.x + g.design.w / 2, title: 'Modes of design', topEnd: 'questioning', bottomEnd: 'resolving' },
-    { x: g.students.x + g.students.w / 2, title: 'Students' },
+    { x: g.students.x + g.students.w / 2, title: 'Projects' },
     { x: g.computation.x + g.computation.w / 2, title: 'Modes of computation', topEnd: 'direct', bottomEnd: 'ambient' },
   ];
   const head = svg.append('g').attr('class', 'headers');

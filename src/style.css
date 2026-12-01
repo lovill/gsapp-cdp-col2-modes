@@ -91,17 +91,6 @@ body {
   text-wrap: balance;
 }
 
-.lede {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-weight: 300;
-  font-size: 22px;
-  line-height: 1.1;
-  letter-spacing: 0;
-  color: var(--muted);
-  max-width: 60ch;
-}
-
 @media (max-width: 640px) {
   body { padding: 32px 16px 48px; }
   .page-header { margin-bottom: 32px; }

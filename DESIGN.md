@@ -1,4 +1,4 @@
-# Modes of Design and Computation — Style Reference
+# CDP Col2 FA26: Modes of Design & Computation — Style Reference
 > Night canopy: the same river seen from above after dark. The page is the deep shadow between the trees, the chrome is pale mist, and the only colour comes from the data. Lit canopy greens are on one bank, glowing river turquoise is on the other, and sunlit threads cross between them.
 
 **Theme:** dark (Night canopy), with a light projection palette (Day canopy) used only in presentation mode
@@ -7,7 +7,7 @@
 
 ![River & canopy color reference](reference/palette-river-canopy.png)
 
-The class map works like a gallery wall with the room lights down. The page is meant to be shown on a projector in the colloquium room as well as on screens, and dark ground holds up better there. The interface stays monochrome: near-black ground, mist text and stone hairlines. The chart is the only thing with colour. The palette maps the photograph onto the chart. The **modes of design** (left bank) take the lit canopy green, the **modes of computation** (right bank) take the river turquoise, and the **students** in the middle take the sunlit yellow-green treetops. Threads take the sunlit crown colour and glow faintly against the ground. Typography has three voices: a heavy, tightly set title, a light condensed serif for the explanatory lede, and 11–15px tightly tracked sans for every label and control. Controls are pill-shaped and the chart nodes are fully rounded. Density is compact inside the chart (4–14px gaps) and generous around it (48–80px between sections).
+The class map works like a gallery wall with the room lights down. The page is meant to be shown on a projector in the colloquium room as well as on screens, and dark ground holds up better there. The interface stays monochrome: near-black ground, mist text and stone hairlines. The chart is the only thing with colour. The palette maps the photograph onto the chart. The **modes of design** (left bank) take the lit canopy green, the **modes of computation** (right bank) take the river turquoise, and the **students** in the middle take the sunlit yellow-green treetops. Threads take the sunlit crown colour and glow faintly against the ground. Typography has three voices: a heavy, tightly set title, a light condensed serif for the presentation reading key and the brief cards, and 11–15px tightly tracked sans for every label and control. Controls are pill-shaped and the chart nodes are fully rounded. Density is compact inside the chart (4–14px gaps) and generous around it (48–80px between sections).
 
 ## Tokens — Colors
 
@@ -17,7 +17,7 @@ The class map works like a gallery wall with the room lights down. The page is m
 |------|-------|-------|------|
 | Night Ground | `#1b2a1e` | `--color-night-ground` | Page and chart background. The near-black from the gaps between tree crowns, so the ground belongs to the image |
 | Moonlit Mist | `#eef2ea` | `--color-moonlit` | Primary text, title, selected control fill, tooltip background |
-| Lichen | `#a9b6a8` | `--color-lichen` | Secondary text: lede, column captions, counts, control labels |
+| Lichen | `#a9b6a8` | `--color-lichen` | Secondary text: column captions, reading key, control labels |
 | Understory | `#26362a` | `--color-understory` | Toggle track and button hover. The only raised surface in the chrome |
 | Haze | `#3d4f41` | `--color-haze` | Hairline borders, dividers |
 
@@ -89,14 +89,14 @@ Each data category is a **fill / stroke / ink** triad: a dark fill, a lit stroke
 - **Sizes:** 56px (32px under 640px)
 - **Line height:** 0.92
 - **Letter spacing:** -0.03em
-- **Role:** The page title only ("Modes of design and computation"), set once at the top as a compact masthead. It is the loudest element on the page and never repeats.
+- **Role:** The page title only ("CDP Col2 FA26: Modes of Design & Computation"), set once at the top as the whole masthead. It is the loudest element on the page and never repeats; presentation mode shows it at 24px in the strip instead. The title keeps its own title case and ampersand, unlike the sentence-case labels.
 
-### Cormorant Garamond Light — Editorial lede · `--font-serif`
+### Cormorant Garamond Light — Editorial voice · `--font-serif`
 - **Substitute:** EB Garamond Light, ITC Garamond Light Condensed
 - **Weights:** 300
 - **Sizes:** 22px
 - **Line height:** 1.1
-- **Role:** The one- or two-sentence lede under the title, explaining how to read the map. It reads as a quiet note next to the title and should not feel like instructions. On the dark ground a 300 weight can thin out; never set it below 22px.
+- **Role:** The presentation reading key and the brief card text: short, quiet notes on how to read the map and what a project is about. There is no lede on the page; the masthead is the title alone. On the dark ground a 300 weight can thin out; never set it below 18px (the brief card on the page) and use 22px for the reading key.
 
 ### Inter — UI and chart labels · `--font-ui`
 - **Substitute:** Helvetica Neue, Neue Haas Unica
@@ -111,7 +111,7 @@ Each data category is a **fill / stroke / ink** triad: a dark fill, a lit stroke
 | Role | Family | Weight | Size | Line Height | Letter Spacing | Token |
 |------|--------|--------|------|-------------|----------------|-------|
 | display | Inter Tight | 700 | 56px | 0.92 | -0.03em | `--text-display` |
-| lede | Cormorant Garamond | 300 | 22px | 1.1 | 0 | `--text-lede` |
+| reading key | Cormorant Garamond | 300 | 22px | 1.1 | 0 | `--text-key` |
 | col-title | Inter | 500 | 15px | 1.1 | -0.02em | `--text-col-title` |
 | mode-label | Inter | 500 | 13px | 1.1 | -0.02em | `--text-mode` |
 | control | Inter | 400 | 13px | 1.1 | -0.02em | `--text-control` |
@@ -159,9 +159,9 @@ Each data category is a **fill / stroke / ink** triad: a dark fill, a lit stroke
 ## Components
 
 ### Masthead
-**Role:** Page title and lede
+**Role:** Page title
 
-The title is Inter Tight 700 at 56px, line-height 0.92, -0.03em, Moonlit Mist `#eef2ea`, flush left. Below it, 14px down, comes the lede in Cormorant Garamond Light 22px, Lichen `#a9b6a8`, max 60ch. There are no rules or borders. Empty space separates the masthead from the controls.
+The title, "CDP Col2 FA26: Modes of Design & Computation", is Inter Tight 700 at 56px, line-height 0.92, -0.03em, Moonlit Mist `#eef2ea`, flush left, balanced over two lines where it wraps. There is no subtitle or lede under it, and no rules or borders. Empty space separates the masthead from the controls.
 
 ### Segmented Toggle
 **Role:** "Sort students by" (Design / Computation) and "Show modes" (Primary / Top 2 / All)
@@ -225,7 +225,7 @@ A 12px-radius panel with a 1px line in the status colour, the dark status wash a
 - Keep the chrome to Night Ground, Moonlit Mist, Lichen, Understory and Haze, and let the chart carry the colour.
 - Set all UI text in Inter 10–15px at -0.02em with a line-height of 1.1–1.2.
 - Use the 100px radius for every interactive control and full rounding for every chart node.
-- Use Cormorant Garamond only for the lede, the presentation reading key and the brief card.
+- Use Cormorant Garamond only for the presentation reading key and the brief card.
 - Set label text in the matching ink token (the pale one), never in the stroke colour.
 - Declare `color-scheme: dark` so scrollbars and native controls match.
 
@@ -237,7 +237,7 @@ A 12px-radius panel with a 1px line in the status colour, the dark status wash a
 - Never use box-shadows, glows, gradients or textures on the chart or panels. The design is flat.
 - Never rely on colour alone: column position and labels already identify each side.
 - Never set UI text above 15px on the normal page. Only the masthead goes larger. Presentation mode has its own scale (see Presentation), sized to be read from across a room.
-- Never centre the lede. The masthead is flush left.
+- Never centre the title. The masthead is flush left.
 
 ## Surfaces
 
@@ -257,7 +257,7 @@ The only image is the colour-source photograph in `reference/`. It is a design i
 
 ## Layout
 
-The page runs top to bottom in one column. The masthead (title and serif lede) sits flush left. Next comes a wrapping row of controls and legend. Then the chart fills the full content width with three columns: modes of design on the left, students in the centre, and modes of computation on the right. Each side column has a centred title and a small Lichen end caption describing its axis (*resolving → questioning*, *direct → ambient*). Below 760px the chart scrolls horizontally instead of reflowing, so the three-column structure stays intact.
+The page runs top to bottom in one column. The masthead (the title alone) sits flush left. Next comes a wrapping row of controls and legend. Then the chart fills the full content width with three columns: modes of design on the left, projects in the centre, and modes of computation on the right, headed "Modes of design", "Projects" and "Modes of computation". Each side column has a centred title and a small Lichen end caption describing its axis (*resolving → questioning*, *direct → ambient*). Below 760px the chart scrolls horizontally instead of reflowing, so the three-column structure stays intact.
 
 ## Agent Prompt Guide
 
@@ -276,12 +276,12 @@ The page runs top to bottom in one column. The masthead (title and serif lede) s
 
 1. Create a segmented toggle: pill capsule with a 100px radius on a #26362a track and a 4px gap. The active segment is #eef2ea with #1b2a1e text and inactive segments are transparent with #eef2ea text. Labels are Inter 13px at -0.02em with 5px × 12px padding.
 2. Create a design-mode pill: fully rounded, #263d29 fill, 0.75px #7fb35a stroke, label in Inter 13px/500 #e6f0dc. Under the label, an 8u rounded usage bar in #7fb35a (track at 18%, all students at 50%, primary solid), scaled so the busiest mode fills it; the total is Inter 11px #e6f0dc to its right.
-3. Create a masthead on #1b2a1e: title in Inter Tight 700 56px, line-height 0.92, -0.03em, #eef2ea, flush left. Below it, a lede in Cormorant Garamond Light 22px #a9b6a8, max 60ch.
+3. Create a masthead on #1b2a1e: the title "CDP Col2 FA26: Modes of Design & Computation" in Inter Tight 700 56px, line-height 0.92, -0.03em, #eef2ea, flush left, with nothing under it.
 4. Create threads: cubic curves in #9cbf45 at 0.42 opacity, with width set by rank (4.5 / 2 / 1, rank 3 dashed 3 3). On hover, connected threads go to 0.95 and everything unconnected fades to 0.06 over 150ms.
 
 ## Typographic Philosophy
 
-The type has three voices with clear jobs. Inter Tight states the title once. Cormorant Garamond explains, softly, in a single lede. Inter at 11–15px with tight tracking does all the work inside the chart. There is no intermediate size between 15px and 22px, so every piece of text is clearly either chrome, commentary or data. The tight tracking and 1.1 line-height keep the dense columns of labels from looking loose.
+The type has three voices with clear jobs. Inter Tight states the title once. Cormorant Garamond explains, softly, in the reading key and the brief cards. Inter at 11–15px with tight tracking does all the work inside the chart. There is no intermediate size between 15px and 22px, so every piece of text is clearly either chrome, commentary or data. The tight tracking and 1.1 line-height keep the dense columns of labels from looking loose.
 
 ## Quick Start
 
@@ -325,8 +325,8 @@ The type has three voices with clear jobs. Inter Tight states the title once. Co
   --font-ui: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --text-display: 56px;
   --leading-display: 0.92;
-  --text-lede: 22px;
-  --leading-lede: 1.1;
+  --text-key: 22px;
+  --leading-key: 1.1;
   --text-col-title: 15px;
   --text-mode: 13px;
   --text-control: 13px;
