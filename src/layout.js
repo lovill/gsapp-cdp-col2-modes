@@ -70,7 +70,12 @@ export function geometry(studentCount, modeCounts, variant = 'page') {
       endBelow: 40,
       modePad: 22,
       modeLabelY: 25,
-      modeCountY: 41,
+      // usage bar under the label; the total sits to its right, centred on it
+      modeBarX: 22,
+      modeBarY: 35,
+      modeBarH: 12,
+      modeBarW: 260,
+      modeCountY: 46,
       studentLabelY: 17,
       // presentation pills show the project title only
       studentTitleY: null,
@@ -99,7 +104,12 @@ export function geometry(studentCount, modeCounts, variant = 'page') {
     endBelow: 32,
     modePad: 18,
     modeLabelY: 19,
-    modeCountY: 36,
+    // usage bar under the label; the total sits to its right, centred on it
+    modeBarX: 18,
+    modeBarY: 29,
+    modeBarH: 8,
+    modeBarW: 136,
+    modeCountY: 37,
     // two-line pill: project title, then the student's name; a pill with
     // one line centres it at studentLabelY
     studentLabelY: 21.5,
@@ -120,10 +130,16 @@ export function threadPath(x0, y0, x1, y1) {
   return `M${x0},${y0}C${mx},${y0} ${mx},${y1} ${x1},${y1}`;
 }
 
-/** Share of the busiest mode's count, 0..1 (0 when nothing is connected). */
-export function usageLevel(total, max) {
-  if (!(max > 0) || !(total > 0)) return 0;
-  return Math.min(1, total / max);
+/**
+ * Widths of a mode's usage bar: `totalW` for every student under the filter,
+ * `primaryW` for those with the mode at rank 1, on a track of `trackW` that
+ * the busiest mode (across both columns) fills. Both are 0 when nothing is
+ * connected.
+ */
+export function barSegments(total, primary, busiest, trackW) {
+  if (!(busiest > 0)) return { totalW: 0, primaryW: 0 };
+  const share = (n) => (Math.max(0, Math.min(n, busiest)) / busiest) * trackW;
+  return { totalW: share(total), primaryW: share(Math.min(primary, total)) };
 }
 
 /**

@@ -155,14 +155,30 @@ test('a student without a title is ordered by name among titles', () => {
   assert.deepEqual(labels(sortStudents(students, 'design', 9)), ['Alley Light', 'Maya', 'Zebra Crossings']);
 });
 
-// ---- usage level and card position --------------------------------------------
-import { usageLevel, cardPosition } from '../src/layout.js';
+// ---- usage bar and card position ----------------------------------------------
+import { barSegments, cardPosition, geometry as geom } from '../src/layout.js';
 
-test('usageLevel is the share of the busiest mode', () => {
-  assert.equal(usageLevel(10, 10), 1);
-  assert.equal(usageLevel(2, 10), 0.2);
-  assert.equal(usageLevel(0, 10), 0);
-  assert.equal(usageLevel(0, 0), 0);
+test('barSegments: the busiest mode fills the track', () => {
+  assert.deepEqual(barSegments(10, 7, 10, 136), { totalW: 136, primaryW: 136 * 0.7 });
+});
+
+test('barSegments: total and primary parts scale to the busiest mode', () => {
+  const { totalW, primaryW } = barSegments(8, 1, 10, 100);
+  assert.ok(Math.abs(totalW - 80) < 1e-9);
+  assert.ok(Math.abs(primaryW - 10) < 1e-9);
+});
+
+test('barSegments: nothing connected gives an empty bar', () => {
+  assert.deepEqual(barSegments(0, 0, 0, 136), { totalW: 0, primaryW: 0 });
+  assert.deepEqual(barSegments(0, 0, 10, 136), { totalW: 0, primaryW: 0 });
+});
+
+test('usage bar fits inside the mode pill with room above and below', () => {
+  for (const g of [geom(25, [9, 10]), geom(25, [9, 10], 'present')]) {
+    assert.ok(g.modeBarY - g.modeLabelY >= 4, `${g.variant}: bar clears the label baseline`);
+    assert.ok(g.modePillH - (g.modeBarY + g.modeBarH) >= 4, `${g.variant}: bar clears the pill bottom`);
+    assert.ok(g.modePad + g.modeBarW < g.design.w - g.modePad - 20, `${g.variant}: room for the count`);
+  }
 });
 
 // corridor 250..830 (between the mode columns), chart visible 0..1100 x 0..900

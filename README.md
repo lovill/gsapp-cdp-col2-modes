@@ -1,12 +1,13 @@
 # Modes of design and computation
 
-An interactive class map for CDP Colloquium 2 (Positioning workshop). Each student's project is drawn in the middle column and connected to up to three ranked **modes of design** (left) and **modes of computation** (right). Thread weight shows rank.
+An interactive class map for CDP Colloquium 2 (Positioning workshop). Each student's project is drawn in the middle column and connected to up to three ranked **modes of design** (left) and **modes of computation** (right). Thread weight shows rank, and third choices are dashed.
 
 - **Sort students** by design or by computation. Students are grouped by their primary mode, and within a group they lean toward where their other modes sit.
 - **Show modes**: Primary / Top 2 / All filters threads and counts by rank.
 - **Hover, tap or tab** to a student, mode or thread to highlight its connections. Hovering a mode also lights up the modes its students use on the other side.
 - **Click or tap** a mode, student or thread to hold its highlight. While it's held, hover (or tab to) the lit students to read their names and briefs. Click it again, click empty space or press **Escape** to release it.
-- **Mode fill** shows how many students use each mode: the brighter the pill, the more students, on one scale for both columns. It follows the Primary / Top 2 / All filter.
+- **Mode bar** shows how many students use each mode: the longer the bar, the more students, on one scale for both columns. The solid part is students with it as their primary mode. It follows the Primary / Top 2 / All filter.
+- **Threads**: thicker threads are ranked higher, and dashed threads are third choices.
 
 Static HTML + [D3](https://d3js.org) loaded from a CDN. There is no build step and no npm install.
 

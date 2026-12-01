@@ -59,8 +59,6 @@
   --student-name-ink: var(--color-crown-haze);
   --thread: var(--color-sunlit-thread);
   --focus: var(--color-sunlit-crown);
-  --design-usage-max: 45%;
-  --comp-usage-max: 39%;
 
   font-family: var(--font-ui);
   letter-spacing: var(--tracking-ui);
@@ -153,11 +151,14 @@ body {
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: 12px; }
 .legend-item { display: inline-flex; align-items: center; gap: 6px; }
 .legend-item line { stroke: var(--thread); stroke-opacity: 0.8; }
-.legend-ramp {
-  display: inline-block; width: 28px; height: 10px; border-radius: 5px;
-  border: 0.75px solid var(--design-stroke);
-  background: linear-gradient(to right, var(--design-fill),
-    color-mix(in srgb, var(--design-stroke) var(--design-usage-max), var(--design-fill)));
+.legend-item line.rank-3 { stroke-dasharray: 3 3; }
+/* bar sample: solid primary, lighter rank 2-3, then the empty track */
+.legend-bar {
+  display: inline-block; width: 28px; height: 8px; border-radius: 4px;
+  background: linear-gradient(to right,
+    var(--design-stroke) 0 40%,
+    color-mix(in srgb, var(--design-stroke) 50%, var(--design-fill)) 40% 75%,
+    color-mix(in srgb, var(--design-stroke) 18%, var(--design-fill)) 75%);
 }
 
 /* ---- messages -------------------------------------------------------------- */
@@ -213,26 +214,20 @@ body {
 .node .pill { stroke-width: 0.75; }
 .node:focus-visible .pill { stroke-width: 2.5; }
 
-/* Usage gradient: --usage (0..1, set per mode) mixes the fill toward the
-   stroke colour, up to a per-palette limit that keeps label and count ink at
-   4.5 : 1 or better on the brightest fill. */
-@property --usage { syntax: '<number>'; inherits: true; initial-value: 0; }
-.mode { transition: opacity var(--duration-highlight); }
-.viz.is-ready .mode { transition: opacity var(--duration-highlight), --usage 200ms; }
+/* Rank 3 threads are dashed as well as thinnest (widths are set in render.js) */
+.link.rank-3 .thread { stroke-dasharray: 3 3; }
 
-.mode.side-design .pill {
-  fill: color-mix(in srgb, var(--design-stroke) calc(var(--usage) * var(--design-usage-max)), var(--design-fill));
-  stroke: var(--design-stroke);
-}
-.mode.side-design .mode-label,
-.mode.side-design .mode-count { fill: var(--design-ink); }
+.mode.side-design { --side-fill: var(--design-fill); --side-stroke: var(--design-stroke); --side-ink: var(--design-ink); }
+.mode.side-computation { --side-fill: var(--comp-fill); --side-stroke: var(--comp-stroke); --side-ink: var(--comp-ink); }
+.mode .pill { fill: var(--side-fill); stroke: var(--side-stroke); }
+.mode .mode-label,
+.mode .mode-count { fill: var(--side-ink); }
 
-.mode.side-computation .pill {
-  fill: color-mix(in srgb, var(--comp-stroke) calc(var(--usage) * var(--comp-usage-max)), var(--comp-fill));
-  stroke: var(--comp-stroke);
-}
-.mode.side-computation .mode-label,
-.mode.side-computation .mode-count { fill: var(--comp-ink); }
+/* Usage bar: track, every student under the filter (lighter), rank 1 (solid).
+   The solid bar is at least 4.2 : 1 against the fill in every palette. */
+.mode .bar-track { fill: var(--side-stroke); fill-opacity: 0.18; }
+.mode .bar-total { fill: var(--side-stroke); fill-opacity: 0.5; }
+.mode .bar-primary { fill: var(--side-stroke); }
 
 .mode-label { font-size: 13px; font-weight: 500; }
 .mode-count { font-size: 11px; text-anchor: end; font-variant-numeric: tabular-nums; letter-spacing: 0; }
@@ -297,7 +292,7 @@ body {
 .brief-card[hidden] { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .node, .link .thread, .viz.is-ready .mode { transition: none; }
+  .node, .link .thread { transition: none; }
 }
 
 /* ---- pill buttons (Present, lights, cycle, exit) ------------------------- */
@@ -348,8 +343,6 @@ html.present {
   --thread: #2c5a3a;
   --thread-opacity: 0.55;
   --focus: #2f6b2a;
-  --design-usage-max: 39%;
-  --comp-usage-max: 45%;
 }
 
 html.present.lights-down {
@@ -374,8 +367,6 @@ html.present.lights-down {
   --thread: var(--color-sunlit-thread);
   --thread-opacity: 0.5;
   --focus: var(--color-sunlit-crown);
-  --design-usage-max: 45%;
-  --comp-usage-max: 39%;
 }
 
 /* layout: a strip, then the chart filling the rest of the window */
@@ -450,9 +441,9 @@ html.present .mode-label { font-size: 20px; }
 html.present .mode-count { font-size: 15px; }
 html.present .student-label { font-size: 17.5px; }
 
-html.present .link.rank-1 .thread { stroke-width: 4; }
-html.present .link.rank-2 .thread { stroke-width: 2.5; }
-html.present .link.rank-3 .thread { stroke-width: 1.5; }
+html.present .link.rank-1 .thread { stroke-width: 7; }
+html.present .link.rank-2 .thread { stroke-width: 3.2; }
+html.present .link.rank-3 .thread { stroke-width: 1.6; stroke-dasharray: 5 4; }
 html.present .node .pill { stroke-width: 1; }
 html.present .node.is-hot .pill { stroke-width: 2.25; }
 html.present .node:focus-visible .pill { stroke-width: 3; }

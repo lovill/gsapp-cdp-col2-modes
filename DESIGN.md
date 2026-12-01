@@ -19,17 +19,17 @@ The class map works like a gallery wall with the room lights down. The page is m
 | Moonlit Mist | `#eef2ea` | `--color-moonlit` | Primary text, title, selected control fill, tooltip background |
 | Lichen | `#a9b6a8` | `--color-lichen` | Secondary text: lede, column captions, counts, control labels |
 | Understory | `#26362a` | `--color-understory` | Toggle track and button hover. The only raised surface in the chrome |
-| Haze | `#3d4f41` | `--color-haze` | Hairline borders, dividers, empty-bar tracks |
+| Haze | `#3d4f41` | `--color-haze` | Hairline borders, dividers |
 
 ### Data (the forest)
 
 | Name | Value | Token | Role |
 |------|-------|-------|------|
 | Canopy Night | `#263d29` | `--color-canopy-night` | Design-mode pill fill |
-| Lit Canopy | `#7fb35a` | `--color-lit-canopy` | Design-mode pill stroke, bar |
+| Lit Canopy | `#7fb35a` | `--color-lit-canopy` | Design-mode pill stroke, usage bar |
 | Canopy Leaf | `#e6f0dc` | `--color-canopy-leaf` | Design-mode label text |
 | River Night | `#163f43` | `--color-river-night` | Computation-mode pill fill |
-| Lit River | `#5cc3cb` | `--color-lit-river` | Computation-mode pill stroke, bar |
+| Lit River | `#5cc3cb` | `--color-lit-river` | Computation-mode pill stroke, usage bar |
 | River Shallows | `#dcf1f1` | `--color-river-shallows` | Computation-mode label text |
 | Crown Night | `#2d3a1c` | `--color-crown-night` | Student pill fill |
 | Sunlit Crown | `#c3d35e` | `--color-sunlit-crown` | Student pill stroke, keyboard focus ring |
@@ -74,10 +74,9 @@ Each data category is a **fill / stroke / ink** triad: a dark fill, a lit stroke
 | Crown Haze on Crown Night (student name) | 6.8 : 1 |
 | Moonlit Mist on Night Ground (brief card) | 13.3 : 1 |
 | Count numerals (label ink) on Canopy Night / River Night | 10.0 / 9.8 : 1 |
-| Label and count ink on the brightest usage fill, design / computation | 4.7 / 4.7 : 1 |
 | Lichen (card name) on Night Ground | 7.1 : 1 |
-| Lit Canopy on Canopy Night (non-text) | 4.8 : 1 |
-| Lit River on River Night (non-text) | 5.5 : 1 |
+| Lit Canopy on Canopy Night (non-text: pill stroke, solid usage bar) | 4.8 : 1 |
+| Lit River on River Night (non-text: pill stroke, solid usage bar) | 5.5 : 1 |
 | Sunlit Crown on Crown Night (non-text) | 7.4 : 1 |
 | Sunlit Thread on Night Ground (non-text, at full opacity) | 7.1 : 1 |
 | Amber ink on wash / Brick ink on wash | 10.0 / 9.5 : 1 |
@@ -177,9 +176,9 @@ The shape and type match a toggle segment: 100px radius, Inter 13px, 7px × 14px
 ### Mode Pill
 **Role:** One mode of design (left) or computation (right)
 
-A fully rounded pill with a 0.75px stroke. Design modes use a Canopy Night fill, a Lit Canopy stroke and Canopy Leaf text. Computation modes use a River Night fill, a Lit River stroke and River Shallows text. The label is Inter 13px/500. Count numerals ("8 · 1 primary") are Inter 11px tabular, in the same ink as the label.
+A fully rounded pill with a 0.75px stroke. Design modes use a Canopy Night fill, a Lit Canopy stroke and Canopy Leaf text. Computation modes use a River Night fill, a Lit River stroke and River Shallows text. The label is Inter 13px/500. The fill is flat: it doesn't vary with usage.
 
-**Usage fill.** The fill brightens with how many students use the mode under the current rank filter: it is mixed toward the stroke colour by `usage × limit`, where `usage` is the mode's count divided by the busiest mode's count (one scale for both columns). The limit is the most the label ink allows at 4.5 : 1: design 45% and computation 39% in Night canopy, design 39% and computation 45% in Day canopy. The fill animates over 200ms when the filter changes (none under reduced motion). There is no count bar. A mode with no students gets a `3 2` dashed stroke and its label at 60% opacity.
+**Usage bar.** Under the label, a fully rounded bar shows how many students use the mode under the current rank filter. On the page it starts at x 18, y 29, and is 8u tall on a 136u track; in presentation mode it is at x 22, y 35, 12u tall on a 260u track. Its length is the mode's count divided by the busiest mode's count (one scale for both columns), so the busiest mode fills the track. It has three layers in the side's stroke colour: the empty track at 18% opacity, every student under the filter at 50%, and the rank-1 (primary) students solid, from the left. The bars animate over 200ms when the filter changes (none under reduced motion). The **count** is the total only, Inter 11px tabular in the label ink, right-aligned 18u from the pill end and centred on the bar. The primary count is in the mode's accessible name and its tooltip ("Generating, mode of computation: 8 students, 1 as primary."). A mode with no students shows only the track, gets a `3 2` dashed stroke and its label at 60% opacity.
 
 ### Student Pill
 **Role:** One student in the middle column
@@ -189,7 +188,7 @@ A fully rounded pill, 210 × 34u, with a Crown Night `#2d3a1c` fill and a Sunlit
 ### Thread
 **Role:** One ranked connection between a student and a mode
 
-A cubic curve in Sunlit Thread `#9cbf45` at 0.42 opacity. Width encodes rank: primary is 2.5, rank 2 is 1.25 and rank 3 is 0.6. An invisible 8px hit stroke sits over each thread. Where threads overlap they get brighter, so density shows without any extra encoding.
+A cubic curve in Sunlit Thread `#9cbf45` at 0.42 opacity. Width encodes rank: primary is 4.5, rank 2 is 2 and rank 3 is 1. Rank 3 is also dashed `3 3`, so the three ranks read as three kinds of line; highlighting changes only opacity, so a lit thread keeps its width and dash. An invisible 8px hit stroke sits over each thread. Where threads overlap they get brighter, so density shows without any extra encoding.
 
 ### Highlight State
 **Role:** Hover, tap or keyboard focus on any node or thread
@@ -199,9 +198,9 @@ Unconnected nodes fade to 0.18 opacity and unconnected threads to 0.06. Connecte
 **Pinning.** A click or tap on a mode, student or thread pins its highlight, so hover no longer replaces it. Clicking the same element or empty space releases it, and so does Escape on the normal page (in presentation mode Escape exits). While a highlight is pinned, hovering or tabbing to one of its lit students shows that student's brief card without changing the highlight. Students outside the highlight do nothing.
 
 ### Legend
-**Role:** Explains thread weight and the usage fill
+**Role:** Explains thread weight and the usage bar
 
-Inline items in Inter 12px Lichen, with 6px vertical and 14px horizontal gaps. Thread samples are drawn in Sunlit Thread at matching widths. A 28×10px pill sample, filled with a gradient from the design fill to its brightest usage fill, is labelled "mode fill: fewer → more students".
+Inline items in Inter 12px Lichen, with 6px vertical and 14px horizontal gaps. Thread samples are drawn in Sunlit Thread at matching widths (4.5, 2, and 1 dashed). A 28×8px bar sample in the design colours (solid, then 50%, then the 18% track) is labelled "mode bar: primary / rank 2–3".
 
 ### Tooltip
 **Role:** Exact counts or names on hover
@@ -276,9 +275,9 @@ The page runs top to bottom in one column. The masthead (title and serif lede) s
 **Example Component Prompts**
 
 1. Create a segmented toggle: pill capsule with a 100px radius on a #26362a track and a 4px gap. The active segment is #eef2ea with #1b2a1e text and inactive segments are transparent with #eef2ea text. Labels are Inter 13px at -0.02em with 5px × 12px padding.
-2. Create a design-mode pill: fully rounded, #263d29 fill, 0.75px #7fb35a stroke, label in Inter 13px/500 #e6f0dc. Its fill brightens toward #7fb35a with usage, up to a 45% mix (#4e723f) for the busiest mode; count numerals are Inter 11px #e6f0dc.
+2. Create a design-mode pill: fully rounded, #263d29 fill, 0.75px #7fb35a stroke, label in Inter 13px/500 #e6f0dc. Under the label, an 8u rounded usage bar in #7fb35a (track at 18%, all students at 50%, primary solid), scaled so the busiest mode fills it; the total is Inter 11px #e6f0dc to its right.
 3. Create a masthead on #1b2a1e: title in Inter Tight 700 56px, line-height 0.92, -0.03em, #eef2ea, flush left. Below it, a lede in Cormorant Garamond Light 22px #a9b6a8, max 60ch.
-4. Create threads: cubic curves in #9cbf45 at 0.42 opacity, with width set by rank. On hover, connected threads go to 0.95 and everything unconnected fades to 0.06 over 150ms.
+4. Create threads: cubic curves in #9cbf45 at 0.42 opacity, with width set by rank (4.5 / 2 / 1, rank 3 dashed 3 3). On hover, connected threads go to 0.95 and everything unconnected fades to 0.06 over 150ms.
 
 ## Typographic Philosophy
 
@@ -351,7 +350,7 @@ The type has three voices with clear jobs. Inter Tight states the title once. Co
   --spacing-80: 80px;
 
   /* Radius */
-  --radius-bar: 2px;
+  --radius-bar: 4px; /* usage bar: half its 8u height */
   --radius-tooltip: 4px;
   --radius-panel: 12px;
   --radius-full: 100px;
@@ -417,7 +416,7 @@ The roles are the same as Night canopy, with the triads inverted: pale fills, de
 | Student name on student fill (normal view only) | 5.2 | 6.8 |
 | Brief card text on ground | 15.0 | 13.3 |
 | Count numerals on design / computation fill (label ink) | 8.3 / 8.4 | 10.0 / 9.8 |
-| Label and count ink on the brightest usage fill | 4.7 / 4.7 | 4.7 / 4.7 |
+| Solid usage bar on design / computation fill (non-text) | 5.5 / 4.2 | 4.8 / 5.5 |
 | Brief card name (muted) on ground | 6.2 | 7.1 |
 
 ## Presentation
@@ -429,7 +428,7 @@ The page becomes one 16:9 screen with no scrolling: a strip at the top, then the
 
 ### Strip
 - **Row 1:** the title in Inter Tight 700 at 24px on the left. On the right are the sort and filter toggles, then the **Lights down**, **Auto-cycle** and **Exit** pill buttons (Inter 13px, 100px radius, Mist surface, inverted when pressed).
-- **Row 2:** the reading key, in Cormorant Garamond Light 22px in the muted colour: *"Each thread links a student to a mode they chose · thicker threads are ranked higher."* While the auto-cycle runs, the line becomes the cycle caption in Inter 500 at 17px in the text colour, for example *"Routes of Least Resistance · student 10"*: the project title and the student's name, because presentation pills show the title only. It is truncated with an ellipsis if too long.
+- **Row 2:** the reading key, in Cormorant Garamond Light 22px in the muted colour: *"Each thread links a student to a mode they chose · thicker threads are ranked higher · dashed threads are third choices."* While the auto-cycle runs, the line becomes the cycle caption in Inter 500 at 17px in the text colour, for example *"Routes of Least Resistance · student 10"*: the project title and the student's name, because presentation pills show the title only. It is truncated with an ellipsis if too long.
 
 ### Chart sizes (SVG user units, with the size on screen at 1280 × 720)
 
@@ -439,9 +438,10 @@ The page becomes one 16:9 screen with no scrolling: a strip at the top, then the
 | Axis caption, mode label | 20 | about 15.7px |
 | Student label (project title, Inter 500) | 17.5 | about 13.7px |
 | Count numerals | 15 | about 11.8px |
+| Usage bar height | 12 | about 9.4px |
 | Mode pill | 340 × 54 | |
 | Student pill (title only, no name line) | 280 × 23 | |
-| Threads, rank 1 / 2 / 3 | 4 / 2.5 / 1.5 | about 3.1 / 2.0 / 1.2px |
+| Threads, rank 1 / 2 / 3 (rank 3 dashed `5 4`) | 7 / 3.2 / 1.6 | about 5.5 / 2.5 / 1.3px |
 | Pill stroke: rest / highlighted / keyboard focus | 1 / 2.25 / 3 | |
 | Tooltip | 16px, padding 6 × 10px | |
 | Brief card | name Inter 500 16px, brief Cormorant Garamond Light 22px; up to 420px wide; padding 12 × 16px | 16px / 22px |

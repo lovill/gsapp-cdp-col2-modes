@@ -24,14 +24,23 @@ The design column SHALL be ordered from questioning at the top to resolving at t
 - **AND** the gradient end labels (questioning/resolving, direct/ambient) are visible
 
 ### Requirement: Thread weight encodes rank
-Thread stroke width SHALL encode the rank of the mode for that student: rank 1 thickest, rank 2 medium, rank 3 thinnest. A legend SHALL explain the three weights.
+Thread stroke width SHALL encode the rank of the mode for that student: rank 1 thickest, rank 2 medium, rank 3 thinnest. Rank 1 SHALL be at least twice as wide as rank 2. Rank 3 threads SHALL also be dashed, and ranks 1 and 2 solid. Highlighting SHALL keep each thread's width and dash. A legend SHALL explain the three line styles.
 
 #### Scenario: Primary and tertiary threads
 - **WHEN** a student has Enabling as design mode 1 and Problem-solving as design mode 3
 - **THEN** the thread to Enabling is drawn thicker than the thread to Problem-solving
+- **AND** the thread to Problem-solving is dashed and the thread to Enabling is solid
+
+#### Scenario: Highlight keeps the style
+- **WHEN** the user hovers a student with a rank-3 mode
+- **THEN** that thread is brightened and is still dashed and thinner than the student's rank-1 thread
+
+#### Scenario: Legend
+- **WHEN** the normal view is displayed
+- **THEN** the legend shows a thick solid line for rank 1, a medium solid line for rank 2 and a thin dashed line for rank 3
 
 ### Requirement: Mode counts
-Each mode element SHALL show how many students connect to it under the current rank filter, and how many of those have it as their primary (rank 1) mode. The counts SHALL be shown as text. The relative usage is shown by the mode's fill, and there is no separate count bar.
+Each mode element SHALL show how many students connect to it under the current rank filter, as a number after its usage bar. How many of those have it as their primary (rank 1) mode SHALL be shown by the solid part of the bar, and SHALL be included in the element's accessible name and tooltip.
 
 #### Scenario: Count for a mostly secondary mode
 - **WHEN** the rank filter is All and eight students list Generating, one of them at rank 1
@@ -39,7 +48,7 @@ Each mode element SHALL show how many students connect to it under the current r
 
 #### Scenario: No count bar
 - **WHEN** the view is displayed
-- **THEN** mode pills show their label, their count text and their usage fill, and no bar
+- **THEN** mode pills show their label, their usage bar and their total, and their fill does not vary with usage
 
 ### Requirement: Sort toggle for the student column
 The view SHALL provide a toggle with two options, "by design" and "by computation", that orders the student column. Sorting by a side places students by their rank-1 mode on that side, following that column's order. Ties are ordered by the rank-weighted average position of all their modes on that side, then by project title, or by student name for a student with no title.
@@ -186,30 +195,6 @@ A student element's accessible name SHALL include the project title, the student
 - **WHEN** a screen reader user focuses student 7
 - **THEN** the announcement includes Shadow Zoning, student 7, the brief, and the design and computation modes with their ranks
 
-### Requirement: Usage gradient on mode pills
-Each mode pill's fill SHALL brighten with the number of students connected to it under the current rank filter. The mode with the most connections (across both columns) gets the brightest fill, and a mode with none gets the base fill. Both columns SHALL use the same scale. The mode label and count text SHALL keep at least 4.5 : 1 contrast at every fill level, in every palette.
-
-#### Scenario: Busiest mode is brightest
-- **WHEN** the rank filter is All and Enabling has 10 students, more than any other mode
-- **THEN** Enabling has the brightest fill of all mode pills
-- **AND** Critique, with 2 students, has a visibly darker fill than Enabling
-
-#### Scenario: Shared scale across columns
-- **WHEN** a design mode and a computation mode each have 5 students
-- **THEN** their fills are equally far along their own column's dark-to-lit range
-
-#### Scenario: Gradient follows the filter
-- **WHEN** the user changes the rank filter from All to Primary
-- **THEN** each mode's fill changes to reflect its rank-1 count, scaled to the busiest mode under Primary
-
-#### Scenario: Unused mode
-- **WHEN** a mode has no students under the current filter
-- **THEN** it has the base (darkest) fill and keeps its dashed outline
-
-#### Scenario: Legible at every level
-- **WHEN** any mode pill is shown at its brightest fill
-- **THEN** its label and count text meet 4.5 : 1 contrast against the fill
-
 ### Requirement: Briefs within a pinned highlight
 While a highlight is pinned, hovering or keyboard-focusing a student that is part of the pinned highlight SHALL show that student's brief card without changing the pinned highlight. Hovering a student outside the pinned highlight SHALL change nothing. When the pointer or focus leaves, the card SHALL return to what the pin alone shows: the pinned student's card, or no card.
 
@@ -244,3 +229,31 @@ The brief card SHALL sit next to the student's pill in the space between the two
 #### Scenario: Near the bottom
 - **WHEN** the card is shown for the last student in the column and there is no room below its pill
 - **THEN** the card is shown above the pill instead, still fully visible
+
+### Requirement: Usage bar on mode pills
+Each mode pill SHALL show a horizontal bar whose length is proportional to the number of students connected to it under the current rank filter. Both columns SHALL use one scale, on which the busiest mode fills the full track. The part of the bar for students with this mode at rank 1 SHALL be drawn solid, and the rest lighter. A mode with no students SHALL show only the empty track. The bar SHALL animate when the filter changes, unless reduced motion is requested.
+
+#### Scenario: Busiest mode fills the track
+- **WHEN** the rank filter is All and Enabling has 10 students, more than any other mode
+- **THEN** Enabling's bar fills its whole track
+- **AND** Critique's bar, with 2 students, is one fifth as long
+
+#### Scenario: Shared scale across columns
+- **WHEN** a design mode and a computation mode each have 5 students
+- **THEN** their bars are the same length
+
+#### Scenario: Primary part
+- **WHEN** the rank filter is All and Generating has 8 students, 1 of them at rank 1
+- **THEN** the solid part of Generating's bar is one eighth of the bar's length, and the rest is drawn lighter
+
+#### Scenario: Bar follows the filter
+- **WHEN** the user changes the rank filter from All to Primary
+- **THEN** each bar changes to its mode's rank-1 count, scaled to the busiest mode under Primary, with a transition
+
+#### Scenario: Unused mode
+- **WHEN** a mode has no students under the current filter
+- **THEN** it shows only the empty track and keeps its dashed outline
+
+#### Scenario: Legible bars and labels
+- **WHEN** any mode pill is shown in either palette
+- **THEN** its label and count text meet 4.5 : 1 contrast against the pill fill, and the solid bar meets 3 : 1

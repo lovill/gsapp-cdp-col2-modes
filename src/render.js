@@ -1,7 +1,8 @@
 // SVG rendering, transitions and highlighting for the connected view.
-import { cardPosition, geometry, sortStudents, spreadY, threadPath, usageLevel, visualIndex } from './layout.js';
+import { barSegments, cardPosition, geometry, sortStudents, spreadY, threadPath, visualIndex } from './layout.js';
 
-const RANK_WIDTH = { 1: 2.5, 2: 1.25, 3: 0.6 };
+// Page widths; presentation mode overrides them in CSS. Rank 3 is also dashed.
+const RANK_WIDTH = { 1: 4.5, 2: 2, 3: 1 };
 const SORT_MS = 600;
 const FILTER_MS = 200;
 const SIDE_NAME = { design: 'mode of design', computation: 'mode of computation' };
@@ -124,6 +125,19 @@ export function createView(d3, container, data, tooltip, options = {}) {
     });
   modeSel.append('rect').attr('class', 'pill').attr('width', g.design.w).attr('height', g.modePillH).attr('rx', g.modePillH / 2);
   modeSel.append('text').attr('class', 'mode-label').attr('x', pad).attr('y', g.modeLabelY).text((m) => m.label);
+  modeSel.append('title');
+  // usage bar: an empty track, every student under the filter (lighter), and
+  // the rank-1 students (solid) drawn over it from the left
+  for (const part of ['bar-track', 'bar-total', 'bar-primary']) {
+    modeSel
+      .append('rect')
+      .attr('class', part)
+      .attr('x', g.modeBarX)
+      .attr('y', g.modeBarY)
+      .attr('height', g.modeBarH)
+      .attr('rx', g.modeBarH / 2)
+      .attr('width', part === 'bar-track' ? g.modeBarW : 0);
+  }
   modeSel.append('text').attr('class', 'mode-count').attr('x', g.design.w - pad).attr('y', g.modeCountY);
 
   // ---- student pills -------------------------------------------------------
@@ -168,25 +182,32 @@ export function createView(d3, container, data, tooltip, options = {}) {
     }
   }
 
-  // Usage gradient: each mode's fill brightens with its share of the busiest
-  // mode's count under the filter, on one scale for both columns. The colour
-  // and its animation live in CSS (`--usage`), so palettes re-colour it.
-  function updateCounts() {
+  // Usage bar: each mode's bar is its share of the busiest mode's count under
+  // the filter, on one scale for both columns; the solid part is rank 1.
+  function updateCounts(animate = false) {
     const counts = (m) => {
       const ls = byMode.get(m.id);
       return { total: ls.length, primary: ls.filter((l) => l.rank === 1).length };
     };
     const busiest = Math.max(0, ...allModes.map((m) => byMode.get(m.id).length));
-    modeSel.style('--usage', (m) => usageLevel(counts(m).total, busiest).toFixed(3));
-    modeSel.select('.mode-count').text((m) => {
+    const seg = (m) => {
       const c = counts(m);
-      return `${c.total} · ${c.primary} primary`;
-    });
+      return barSegments(c.total, c.primary, busiest, g.modeBarW);
+    };
+    const bars = (cls) => {
+      const sel = modeSel.select(cls);
+      return animate ? sel.transition().duration(ms(FILTER_MS)) : sel;
+    };
+    bars('.bar-total').attr('width', (m) => seg(m).totalW);
+    bars('.bar-primary').attr('width', (m) => seg(m).primaryW);
+    modeSel.select('.mode-count').text((m) => counts(m).total);
     modeSel.classed('is-empty', (m) => counts(m).total === 0);
-    modeSel.attr('aria-label', (m) => {
+    const describe = (m) => {
       const c = counts(m);
       return `${m.label}, ${SIDE_NAME[m.side]}: ${c.total} students, ${c.primary} as primary.`;
-    });
+    };
+    modeSel.attr('aria-label', describe);
+    modeSel.select('title').text(describe);
   }
 
   function updateLinkVisibility(animate) {
@@ -389,8 +410,6 @@ export function createView(d3, container, data, tooltip, options = {}) {
   // ---- initial render ------------------------------------------------------
   updateAdjacency();
   updateCounts();
-  // fills animate on filter changes only, not on first paint
-  requestAnimationFrame(() => svg.classed('is-ready', true));
   updateLinkVisibility(false);
 
   // ---- public API ----------------------------------------------------------
@@ -420,7 +439,7 @@ export function createView(d3, container, data, tooltip, options = {}) {
       state.maxRank = maxRank;
       resetHighlight();
       updateAdjacency();
-      updateCounts();
+      updateCounts(true);
       updateLinkVisibility(true);
     },
     /** Highlight one student as hovering it would; null clears. Ignored while a highlight is pinned. */
