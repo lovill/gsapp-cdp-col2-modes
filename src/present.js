@@ -72,7 +72,6 @@ const IDLE_EVENTS = ['keydown', 'pointermove', 'pointerdown', 'pointerover', 'wh
 export function setupPresentation({ mount, view, studentsById }) {
   const root = document.documentElement;
   const keyLine = document.getElementById('present-key');
-  const keyText = keyLine.textContent;
   const lightsBtn = document.getElementById('lights-toggle');
   const cycleBtn = document.getElementById('cycle-toggle');
   const { idle, dwell } = timings(location.search);
@@ -85,9 +84,8 @@ export function setupPresentation({ mount, view, studentsById }) {
   let dwellTimer = 0;
 
   // ---- idle cycle --------------------------------------------------------------
-  function showKey() {
-    keyLine.textContent = keyText;
-    keyLine.classList.remove('is-caption');
+  function clearCaption() {
+    keyLine.textContent = '';
   }
 
   function step() {
@@ -97,7 +95,6 @@ export function setupPresentation({ mount, view, studentsById }) {
     currentId = order[i];
     view().highlightStudent(currentId);
     keyLine.textContent = cycleCaption(studentsById.get(currentId));
-    keyLine.classList.add('is-caption');
     dwellTimer = setTimeout(step, dwell);
   }
 
@@ -107,7 +104,7 @@ export function setupPresentation({ mount, view, studentsById }) {
     cycling = false;
     currentId = null;
     view().highlightStudent(null);
-    showKey();
+    clearCaption();
   }
 
   function arm() {
@@ -154,7 +151,7 @@ export function setupPresentation({ mount, view, studentsById }) {
     clearTimeout(dwellTimer);
     cycling = false;
     currentId = null;
-    showKey();
+    clearCaption();
     root.classList.toggle('present', present);
     mount(present);
     arm();

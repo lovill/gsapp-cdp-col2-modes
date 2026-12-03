@@ -13,7 +13,7 @@ Static HTML + [D3](https://d3js.org) loaded from a CDN. There is no build step a
 
 ## Presenting
 
-For projecting the map to a room, click **Present** (top right of the controls) or open the page at `index.html#present`. The whole map then fits one 16:9 screen with no scrolling, in a light palette that holds up in a lit room, with a one-line reading key for people new to it. Press **Escape** or click **Exit** to go back.
+For projecting the map to a room, click **Present** (top right of the controls) or open the page at `index.html#present`. The whole map then fits one 16:9 screen with no scrolling, in a light palette that holds up in a lit room. Press **Escape** or click **Exit** to go back.
 
 | Key | Does |
 | --- | --- |

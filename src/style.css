@@ -398,24 +398,16 @@ html.present .present-strip { display: flex; flex-direction: column; gap: 6px; f
 
 .present-key {
   margin: 0;
-  font-family: var(--font-serif);
-  font-weight: 300;
-  font-size: 22px;
-  line-height: 1.1;
-  letter-spacing: 0;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-/* the cycle caption is data, so it takes the UI face */
-.present-key.is-caption {
+  min-height: 22px;
   font-family: var(--font-ui);
   font-weight: 500;
   font-size: 17px;
   line-height: 22px;
   letter-spacing: var(--tracking-ui);
   color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 html.present .chart { flex: 1; min-height: 0; overflow: hidden; display: flex; }

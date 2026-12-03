@@ -7,7 +7,7 @@
 
 ![River & canopy color reference](reference/palette-river-canopy.png)
 
-The class map works like a gallery wall with the room lights down. The page is meant to be shown on a projector in the colloquium room as well as on screens, and dark ground holds up better there. The interface stays monochrome: near-black ground, mist text and stone hairlines. The chart is the only thing with colour. The palette maps the photograph onto the chart. The **modes of design** (left bank) take the lit canopy green, the **modes of computation** (right bank) take the river turquoise, and the **students** in the middle take the sunlit yellow-green treetops. Threads take the sunlit crown colour and glow faintly against the ground. Typography has three voices: a heavy, tightly set title, a light condensed serif for the presentation reading key and the brief cards, and 11–15px tightly tracked sans for every label and control. Controls are pill-shaped and the chart nodes are fully rounded. Density is compact inside the chart (4–14px gaps) and generous around it (48–80px between sections).
+The class map works like a gallery wall with the room lights down. The page is meant to be shown on a projector in the colloquium room as well as on screens, and dark ground holds up better there. The interface stays monochrome: near-black ground, mist text and stone hairlines. The chart is the only thing with colour. The palette maps the photograph onto the chart. The **modes of design** (left bank) take the lit canopy green, the **modes of computation** (right bank) take the river turquoise, and the **students** in the middle take the sunlit yellow-green treetops. Threads take the sunlit crown colour and glow faintly against the ground. Typography has three voices: a heavy, tightly set title, a light condensed serif for the brief cards, and 11–15px tightly tracked sans for every label and control. Controls are pill-shaped and the chart nodes are fully rounded. Density is compact inside the chart (4–14px gaps) and generous around it (48–80px between sections).
 
 ## Tokens — Colors
 
@@ -17,7 +17,7 @@ The class map works like a gallery wall with the room lights down. The page is m
 |------|-------|-------|------|
 | Night Ground | `#1b2a1e` | `--color-night-ground` | Page and chart background. The near-black from the gaps between tree crowns, so the ground belongs to the image |
 | Moonlit Mist | `#eef2ea` | `--color-moonlit` | Primary text, title, selected control fill, tooltip background |
-| Lichen | `#a9b6a8` | `--color-lichen` | Secondary text: column captions, reading key, control labels |
+| Lichen | `#a9b6a8` | `--color-lichen` | Secondary text: column captions, control labels |
 | Understory | `#26362a` | `--color-understory` | Toggle track and button hover. The only raised surface in the chrome |
 | Haze | `#3d4f41` | `--color-haze` | Hairline borders, dividers |
 
@@ -94,9 +94,9 @@ Each data category is a **fill / stroke / ink** triad: a dark fill, a lit stroke
 ### Cormorant Garamond Light — Editorial voice · `--font-serif`
 - **Substitute:** EB Garamond Light, ITC Garamond Light Condensed
 - **Weights:** 300
-- **Sizes:** 22px
-- **Line height:** 1.1
-- **Role:** The presentation reading key and the brief card text: short, quiet notes on how to read the map and what a project is about. There is no lede on the page; the masthead is the title alone. On the dark ground a 300 weight can thin out; never set it below 18px (the brief card on the page) and use 22px for the reading key.
+- **Sizes:** 18px
+- **Line height:** 1.2
+- **Role:** The brief card text: a short, quiet note on what a project is about. There is no lede on the page and no explanatory line in presentation mode; the masthead is the title alone. On the dark ground a 300 weight can thin out; never set it below 18px.
 
 ### Inter — UI and chart labels · `--font-ui`
 - **Substitute:** Helvetica Neue, Neue Haas Unica
@@ -111,7 +111,6 @@ Each data category is a **fill / stroke / ink** triad: a dark fill, a lit stroke
 | Role | Family | Weight | Size | Line Height | Letter Spacing | Token |
 |------|--------|--------|------|-------------|----------------|-------|
 | display | Inter Tight | 700 | 56px | 0.92 | -0.03em | `--text-display` |
-| reading key | Cormorant Garamond | 300 | 22px | 1.1 | 0 | `--text-key` |
 | col-title | Inter | 500 | 15px | 1.1 | -0.02em | `--text-col-title` |
 | mode-label | Inter | 500 | 13px | 1.1 | -0.02em | `--text-mode` |
 | control | Inter | 400 | 13px | 1.1 | -0.02em | `--text-control` |
@@ -225,7 +224,7 @@ A 12px-radius panel with a 1px line in the status colour, the dark status wash a
 - Keep the chrome to Night Ground, Moonlit Mist, Lichen, Understory and Haze, and let the chart carry the colour.
 - Set all UI text in Inter 10–15px at -0.02em with a line-height of 1.1–1.2.
 - Use the 100px radius for every interactive control and full rounding for every chart node.
-- Use Cormorant Garamond only for the presentation reading key and the brief card.
+- Use Cormorant Garamond only for the brief card.
 - Set label text in the matching ink token (the pale one), never in the stroke colour.
 - Declare `color-scheme: dark` so scrollbars and native controls match.
 
@@ -281,7 +280,7 @@ The page runs top to bottom in one column. The masthead (the title alone) sits f
 
 ## Typographic Philosophy
 
-The type has three voices with clear jobs. Inter Tight states the title once. Cormorant Garamond explains, softly, in the reading key and the brief cards. Inter at 11–15px with tight tracking does all the work inside the chart. There is no intermediate size between 15px and 22px, so every piece of text is clearly either chrome, commentary or data. The tight tracking and 1.1 line-height keep the dense columns of labels from looking loose.
+The type has three voices with clear jobs. Inter Tight states the title once. Cormorant Garamond explains, softly, in the brief cards. Inter at 11–15px with tight tracking does all the work inside the chart. There is no intermediate size between 15px and 18px, so every piece of text is clearly either chrome, commentary or data. The tight tracking and 1.1 line-height keep the dense columns of labels from looking loose.
 
 ## Quick Start
 
@@ -325,8 +324,6 @@ The type has three voices with clear jobs. Inter Tight states the title once. Co
   --font-ui: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --text-display: 56px;
   --leading-display: 0.92;
-  --text-key: 22px;
-  --leading-key: 1.1;
   --text-col-title: 15px;
   --text-mode: 13px;
   --text-control: 13px;
@@ -407,7 +404,7 @@ The roles are the same as Night canopy, with the triads inverted: pale fills, de
 | Pair | Day canopy | Night canopy (lights down) |
 |------|------------|----------------------------|
 | Text on ground (title, column titles, caption) | 15.0 | 13.3 |
-| Muted on ground (reading key, axis captions) | 6.2 | 7.1 |
+| Muted on ground (axis captions) | 6.2 | 7.1 |
 | Text on button surface | 13.6 | 11.3 |
 | Selected segment and tooltip (inverted) | 15.0 | 13.3 |
 | Design label on design fill | 8.3 | 10.0 |
@@ -428,7 +425,7 @@ The page becomes one 16:9 screen with no scrolling: a strip at the top, then the
 
 ### Strip
 - **Row 1:** the title in Inter Tight 700 at 24px on the left. On the right are the sort and filter toggles, then the **Lights down**, **Auto-cycle** and **Exit** pill buttons (Inter 13px, 100px radius, Mist surface, inverted when pressed).
-- **Row 2:** the reading key, in Cormorant Garamond Light 22px in the muted colour: *"Each thread links a student to a mode they chose · thicker threads are ranked higher · dashed threads are third choices."* While the auto-cycle runs, the line becomes the cycle caption in Inter 500 at 17px in the text colour, for example *"Routes of Least Resistance · student 10"*: the project title and the student's name, because presentation pills show the title only. It is truncated with an ellipsis if too long.
+- **Row 2:** the cycle caption slot. At rest the line is empty, keeping its 22px height so the chart doesn't move, until the auto-cycle runs. It then shows the caption in Inter 500 at 17px in the text colour, for example *"Routes of Least Resistance · student 10"*: the project title and the student's name, because presentation pills show the title only. It is truncated with an ellipsis if too long.
 
 ### Chart sizes (SVG user units, with the size on screen at 1280 × 720)
 

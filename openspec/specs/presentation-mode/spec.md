@@ -62,13 +62,6 @@ Presentation mode SHALL use the light Day canopy palette from `DESIGN.md` by def
 - **WHEN** the user switches lights down, then leaves presentation mode
 - **THEN** the normal view is shown in Night canopy, as before
 
-### Requirement: Reading key for a new audience
-Presentation mode SHALL show the page title and a one-line reading key that explains, without a presenter, what a thread means and what its thickness and dashing mean.
-
-#### Scenario: Key visible
-- **WHEN** presentation mode is shown
-- **THEN** a single line on screen states that each thread links a student to a mode they chose, that thicker threads are ranked higher, and that dashed threads are third choices
-
 ### Requirement: Legible from across a room
 In presentation mode at 1280×720, column titles SHALL be at least 22px tall, axis captions and mode labels at least 15px, and student pill labels (project titles) at least 13px. Every rank-3 thread SHALL be drawn at least 1px wide and dashed, with ranks still distinguishable by width. Each mode's usage bar SHALL be at least 6px tall. All text SHALL meet WCAG AA contrast (4.5 : 1) in both palettes.
 
@@ -176,3 +169,20 @@ While the auto-cycle highlights a student, presentation mode SHALL show that stu
 #### Scenario: Mode columns stay clear when projected
 - **WHEN** presentation mode at 1280×720 shows the card for any student
 - **THEN** the card does not overlap any design or computation mode pill
+
+### Requirement: Presentation strip shows the title only
+Presentation mode SHALL show the page title in its strip and SHALL NOT show a reading key line explaining threads. The line under the title SHALL stay empty except while the auto-cycle shows its caption, and the chart SHALL NOT move when that caption appears or clears.
+
+#### Scenario: No reading key
+- **WHEN** presentation mode is shown and the auto-cycle is not running
+- **THEN** the strip shows the title "CDP Col2 FA26: Modes of Design & Computation" and the controls
+- **AND** no text explaining threads, thickness or dashing is on screen
+
+#### Scenario: Caption still shown during the cycle
+- **WHEN** the auto-cycle highlights student 10
+- **THEN** the line under the title reads Routes of Least Resistance · student 10
+- **AND** when the cycle stops, the line is empty again and no reading key returns
+
+#### Scenario: Chart stays put
+- **WHEN** the cycle caption appears or clears
+- **THEN** the chart's position and size on screen do not change
