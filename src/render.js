@@ -37,7 +37,7 @@ function ms(duration) {
  * @param {number} [options.maxRank]
  * @param {(pinned: boolean) => void} [options.onPinChange]
  * @param {HTMLElement} [options.card]  element that shows a highlighted student's project brief
- * @returns {{ setSort, setModeSort, setRankFilter, highlightStudent, studentOrder, isPinned, unpin, state, destroy }}
+ * @returns {{ setSort, setModeSort, setRankFilter, setHoverSuspended, highlightStudent, studentOrder, isPinned, unpin, state, destroy }}
  */
 export function createView(d3, container, data, tooltip, options = {}) {
   const { designModes, computationModes, students, links } = data;
@@ -391,10 +391,13 @@ export function createView(d3, container, data, tooltip, options = {}) {
   };
   const unpeek = () => showCard(pinnedCard);
 
+  // While the auto-cycle runs it owns the highlight: hover and focus leave it alone.
+  let hoverSuspended = false;
+
   function bind(sel, compute, onShow, isStudent = false) {
     sel
       .on('pointerenter', (e, d) => {
-        if (e.pointerType === 'touch') return;
+        if (e.pointerType === 'touch' || hoverSuspended) return;
         if (state.pinned) {
           if (isStudent) peek(d);
           return;
@@ -403,11 +406,11 @@ export function createView(d3, container, data, tooltip, options = {}) {
         onShow?.(e, d);
       })
       .on('pointermove', (e, d) => {
-        if (e.pointerType === 'touch' || state.pinned) return;
+        if (e.pointerType === 'touch' || state.pinned || hoverSuspended) return;
         onShow?.(e, d);
       })
       .on('pointerleave', (e) => {
-        if (e.pointerType === 'touch') return;
+        if (e.pointerType === 'touch' || hoverSuspended) return;
         if (state.pinned) {
           if (isStudent) unpeek();
           return;
@@ -437,11 +440,11 @@ export function createView(d3, container, data, tooltip, options = {}) {
   // Keyboard: focus applies the same highlight as hover; while pinned, focusing
   // a lit student only shows its brief.
   studentSel
-    .on('focus', (e, s) => (state.pinned ? peek(s) : highlight(...forStudent(s))))
-    .on('blur', () => (state.pinned ? unpeek() : clear()));
+    .on('focus', (e, s) => hoverSuspended || (state.pinned ? peek(s) : highlight(...forStudent(s))))
+    .on('blur', () => hoverSuspended || (state.pinned ? unpeek() : clear()));
   modeSel
-    .on('focus', (e, m) => state.pinned || highlight(...forMode(m)))
-    .on('blur', () => state.pinned || clear());
+    .on('focus', (e, m) => hoverSuspended || state.pinned || highlight(...forMode(m)))
+    .on('blur', () => hoverSuspended || state.pinned || clear());
 
   // A tap or click on empty space clears a pinned highlight.
   svg.on('pointerup', (e) => {
@@ -508,6 +511,11 @@ export function createView(d3, container, data, tooltip, options = {}) {
       updateLinkVisibility(true);
       // a column sorted by connections follows the new counts
       if (SIDES.some((side) => state[`${side}Sort`] === 'connections')) relayout();
+    },
+    /** While on, hover and focus do not change the highlight (the auto-cycle owns it). */
+    setHoverSuspended(on) {
+      hoverSuspended = !!on;
+      if (on) hideTooltip();
     },
     /** Highlight one student as hovering it would; null clears. Ignored while a highlight is pinned. */
     highlightStudent(id) {

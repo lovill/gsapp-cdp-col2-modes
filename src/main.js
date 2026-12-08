@@ -104,7 +104,6 @@ async function main() {
         computationSort: state.computationSort,
         maxRank: state.maxRank,
         card: briefCard,
-        onPinChange: (pinned) => presentation.onPinChange(pinned),
       });
     },
   });

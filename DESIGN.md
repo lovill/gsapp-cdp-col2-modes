@@ -168,7 +168,7 @@ The title, "CDP Col2 FA26: Modes of Design & Computation", is Inter Tight 700 at
 Adjacent pill segments sit in a shared capsule with a 100px radius and a 4px internal gap, on an Understory `#26362a` track. The active segment is filled Moonlit Mist `#eef2ea` with Night Ground text. Inactive segments are transparent with Moonlit Mist text and turn Haze on hover. Padding is 5px vertical and 12px horizontal, with labels in Inter 13px at -0.02em. A small Lichen title in Inter 11px sits under the toggle, left-aligned with the first segment's text. The keyboard focus ring is a 2px Sunlit Crown `#c3d35e` outline. Selection only swaps light and dark; it never adds a hue.
 
 ### Pill Button
-**Role:** Single actions, such as **Present** in the normal controls and **Lights down**, **Auto-cycle** and **Exit** in presentation mode
+**Role:** Single actions, such as **Present** in the normal controls and **Lights down**, **Start auto-cycle** and **Exit** in presentation mode
 
 The shape and type match a toggle segment: 100px radius, Inter 13px, 7px × 14px padding. The background is the Understory surface with Moonlit Mist text, and Haze on hover. A toggle button that is on (`aria-pressed="true"`) is inverted, like a selected segment. **Present** sits at the right end of the controls row.
 
@@ -424,7 +424,7 @@ The roles are the same as Night canopy, with the triads inverted: pale fills, de
 The page becomes one 16:9 screen with no scrolling: a strip at the top, then the chart filling the rest. The chart uses a wide 1560 × 800 viewBox. At 1280 × 720 that renders at about 0.785 px per unit and scales up on larger screens. The masthead, the Present button and warnings are hidden; the page's titled controls and legend stay, as the strip's second row.
 
 ### Strip
-- **Row 1:** the title in Inter Tight 700 at 24px on the left. On the right are the **Lights down**, **Auto-cycle** and **Exit** pill buttons (Inter 13px, 100px radius, Mist surface, inverted when pressed).
+- **Row 1:** the title in Inter Tight 700 at 24px on the left. On the right are the **Lights down**, **Start auto-cycle** (reading **Stop auto-cycle**, inverted, while running) and **Exit** pill buttons (Inter 13px, 100px radius, Mist surface, inverted when pressed).
 - **Row 2:** the page's control row, unchanged: the titled toggles ("Sort students", "Design modes", "Computation modes", "Show modes") and the legend (rank 1–3 threads and the mode bar). It is the same element as on the page, so both views always show the same selection.
 - **Row 3:** the cycle caption slot. At rest the line is empty, keeping its 22px height so the chart doesn't move, until the auto-cycle runs. It then shows the caption in Inter 500 at 17px in the text colour, for example *"Routes of Least Resistance · student 10"*: the project title and the student's name, because presentation pills show the title only. It is truncated with an ellipsis if too long.
 
@@ -445,7 +445,7 @@ The page becomes one 16:9 screen with no scrolling: a strip at the top, then the
 | Brief card | name Inter 500 16px, brief Cormorant Garamond Light 22px; up to 420px wide; padding 12 × 16px | 16px / 22px |
 
 ### Auto-cycle
-After 30 seconds with no keyboard, pointer or touch input, each student in the current column order is highlighted in turn for 5 seconds, using the normal highlight and that student's brief card. Any input stops it. A pinned highlight (click or tap) holds and prevents it. The **Auto-cycle** button or `A` turns it off and on.
+The presenter starts it with the **Start auto-cycle** button or `A`; it never starts on its own. Each student in the current column order is highlighted in turn for 5 seconds, starting with the first, using the normal highlight, the caption and that student's brief card. While it runs, hover and focus don't change the highlight, and sort or filter changes keep it going in the new order. **Stop auto-cycle**, `A`, Escape or a click on the chart (which then pins as usual) stops it. Starting releases a pinned highlight.
 
 ### Shortcuts
-`1` `2` `3` set Primary / Top 2 / All, `D` and `C` sort by design or by computation, `A` toggles the auto-cycle, and Escape exits. Keys with Ctrl, Alt or Meta held are left to the browser.
+`1` `2` `3` set Primary / Top 2 / All, `D` and `C` sort by design or by computation, `A` starts or stops the auto-cycle, and Escape exits. Keys with Ctrl, Alt or Meta held are left to the browser.

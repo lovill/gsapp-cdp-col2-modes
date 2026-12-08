@@ -102,22 +102,6 @@ In presentation mode, the keys `1`, `2` and `3` SHALL set the rank filter to Pri
 - **WHEN** the presenter presses Ctrl+1 or Cmd+C
 - **THEN** the view does not change
 
-### Requirement: Idle auto-cycle
-When presentation mode has had no keyboard, pointer or touch input for 30 seconds, the view SHALL highlight each student in turn in the current column order, for about 5 seconds each, using the normal student highlight under the current filter. Any input SHALL stop the cycle and clear its highlight, and the cycle SHALL restart after another 30 idle seconds. The cycle SHALL never run in the normal view.
-
-#### Scenario: Starts when left alone
-- **WHEN** presentation mode receives no input for 30 seconds
-- **THEN** the first student in the current order is highlighted with its threads and modes
-- **AND** about 5 seconds later the highlight moves to the next student, and after the last it wraps to the first
-
-#### Scenario: Presenter takes over
-- **WHEN** the cycle is running and the presenter moves the pointer or presses a key
-- **THEN** the cycle stops and the view returns to its unhighlighted state (or to what the input itself highlights)
-
-#### Scenario: Follows the current view
-- **WHEN** the sort is "by computation" and the filter is Primary while the cycle runs
-- **THEN** students are visited in the by-computation order, and each highlight shows only primary threads
-
 ### Requirement: Caption names the cycled student
 While the auto-cycle highlights a student, presentation mode SHALL show a caption with the student's project title and name, so the audience can see whose project it is without hovering. For a student with no project title, the caption SHALL show only the name.
 
@@ -128,17 +112,6 @@ While the auto-cycle highlights a student, presentation mode SHALL show a captio
 #### Scenario: Caption without a title
 - **WHEN** the cycle highlights a student whose project title is empty
 - **THEN** the caption shows only the student's name
-
-### Requirement: Cycle can be turned off and held
-Presentation mode SHALL provide a visible control, and the `A` key, to turn the auto-cycle off and on. The cycle SHALL be on by default. A highlight the presenter pinned by tapping or clicking SHALL hold, and the cycle SHALL NOT start while it is pinned.
-
-#### Scenario: Turn off
-- **WHEN** the presenter presses `A` and then leaves the view idle for 60 seconds
-- **THEN** no student is highlighted by the cycle
-
-#### Scenario: Pinned highlight holds
-- **WHEN** the presenter taps student 7 to pin its highlight and then leaves the view idle
-- **THEN** student 7 stays highlighted and the cycle does not start until the pin is cleared
 
 ### Requirement: Reduced motion
 When the user prefers reduced motion, presentation mode SHALL still cycle highlights and apply shortcuts, but highlight changes and re-sorts SHALL happen without animated transitions.
@@ -167,7 +140,7 @@ While the auto-cycle highlights a student, presentation mode SHALL show that stu
 - **AND** when the cycle moves to the next student, the card shows that student's name and brief instead
 
 #### Scenario: Cycle stops
-- **WHEN** the cycle is running and the presenter moves the pointer
+- **WHEN** the cycle is running and the presenter presses "Stop auto-cycle"
 - **THEN** the cycled student's card disappears along with its highlight
 
 #### Scenario: Mode columns stay clear when projected
@@ -202,3 +175,42 @@ Presentation mode SHALL show the same controls as the normal view, each with its
 #### Scenario: One set of controls
 - **WHEN** the presenter changes "Design modes" to "by connections" in presentation mode and exits
 - **THEN** the normal view shows "Design modes" set to "by connections"
+
+### Requirement: Presenter starts and stops the auto-cycle
+Presentation mode SHALL provide a button, and the `A` key, that starts the auto-cycle when stopped and stops it when running. The button SHALL read "Start auto-cycle" when stopped and "Stop auto-cycle" when running, with its pressed state matching. The cycle SHALL be stopped on entering presentation mode, SHALL never start on its own, and SHALL never run in the normal view. Starting while a highlight is pinned SHALL release the pin.
+
+#### Scenario: Start
+- **WHEN** the presenter presses "Start auto-cycle"
+- **THEN** the first student in the current order is highlighted straight away, with its caption and brief card
+- **AND** the button reads "Stop auto-cycle"
+
+#### Scenario: Stop
+- **WHEN** the cycle is running and the presenter presses "Stop auto-cycle" or `A`
+- **THEN** the cycle stops, its highlight, caption and brief card clear, and the button reads "Start auto-cycle"
+
+#### Scenario: No idle start
+- **WHEN** presentation mode is left with no input for 60 seconds
+- **THEN** no student is highlighted by the cycle
+
+#### Scenario: Start while pinned
+- **WHEN** student 7 is pinned and the presenter presses "Start auto-cycle"
+- **THEN** the pin is released and the cycle starts from the first student
+
+### Requirement: Auto-cycle runs until stopped
+While running, the cycle SHALL highlight each student in the current order for about 5 seconds, wrapping after the last, under the current filter. Pointer movement, hovering and keys other than `A` and Escape SHALL NOT stop it or change its highlight. A click or tap on the chart SHALL stop it and then act as usual. Changing the sort, a mode sort or the filter SHALL keep it running in the new order.
+
+#### Scenario: Keeps going under the mouse
+- **WHEN** the cycle is running and the presenter rests or moves the pointer over the chart, including over other students
+- **THEN** the cycle keeps moving to the next student every 5 seconds and the highlight stays on the cycled student
+
+#### Scenario: Click on the chart takes over
+- **WHEN** the cycle is running and the presenter clicks student 12
+- **THEN** the cycle stops and student 12's highlight is pinned
+
+#### Scenario: Follows the current view
+- **WHEN** the sort is "by computation" and the filter is Primary while the cycle runs
+- **THEN** students are visited in the by-computation order, and each highlight shows only primary threads
+
+#### Scenario: View change while running
+- **WHEN** the cycle is running and the presenter presses `1` or changes "Design modes" to "by connections"
+- **THEN** the cycle keeps running and the current student stays highlighted under the new view

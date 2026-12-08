@@ -1,8 +1,7 @@
 // Presentation mode: #present routing, presenter shortcuts, lights switch and
-// the idle auto-cycle. The pure helpers at the top have no DOM dependency so
+// the presenter-started auto-cycle. The pure helpers at the top have no DOM dependency so
 // they can be tested with `node --test`.
 
-export const IDLE_MS = 30_000;
 export const DWELL_MS = 5_000;
 
 const FORM_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
@@ -49,19 +48,17 @@ export function cycleCaption(student) {
   return student.title ? `${student.title} · ${student.name}` : student.name;
 }
 
-/** Idle and dwell times, shortened for testing with ?idle=3&dwell=1 (seconds). */
+/** Dwell per student, shortened for rehearsing with ?dwell=1 (seconds). */
 export function timings(search) {
-  const params = new URLSearchParams(search);
-  const sec = (name, fallback) => {
-    const v = Number(params.get(name));
-    return v > 0 ? v * 1000 : fallback;
-  };
-  return { idle: sec('idle', IDLE_MS), dwell: sec('dwell', DWELL_MS) };
+  const v = Number(new URLSearchParams(search).get('dwell'));
+  return { dwell: v > 0 ? v * 1000 : DWELL_MS };
 }
 
 // ---- DOM wiring ----------------------------------------------------------------
 
-const IDLE_EVENTS = ['keydown', 'pointermove', 'pointerdown', 'pointerover', 'wheel', 'touchstart'];
+// After a sort or filter change the pills move for this long; the brief card is
+// placed again once they have arrived.
+const SETTLE_MS = 650;
 
 /**
  * @param {object} app
@@ -74,18 +71,28 @@ export function setupPresentation({ mount, view, studentsById }) {
   const keyLine = document.getElementById('present-key');
   const lightsBtn = document.getElementById('lights-toggle');
   const cycleBtn = document.getElementById('cycle-toggle');
-  const { idle, dwell } = timings(location.search);
+  const { dwell } = timings(location.search);
+  const chart = document.getElementById('chart');
 
   let present = false;
-  let cycleOn = true;
-  let cycling = false;
+  let running = false;
   let currentId = null;
-  let idleTimer = 0;
   let dwellTimer = 0;
+  let settleTimer = 0;
 
-  // ---- idle cycle --------------------------------------------------------------
+  // ---- auto-cycle: started and stopped by the presenter -----------------------
+  function showButton() {
+    cycleBtn.setAttribute('aria-pressed', String(running));
+    cycleBtn.textContent = running ? 'Stop auto-cycle' : 'Start auto-cycle';
+  }
+
   function clearCaption() {
     keyLine.textContent = '';
+  }
+
+  function showCurrent() {
+    view().highlightStudent(currentId);
+    keyLine.textContent = cycleCaption(studentsById.get(currentId));
   }
 
   function step() {
@@ -93,68 +100,58 @@ export function setupPresentation({ mount, view, studentsById }) {
     const i = nextCycleIndex(currentId ? order.indexOf(currentId) : -1, order.length);
     if (i < 0) return;
     currentId = order[i];
-    view().highlightStudent(currentId);
-    keyLine.textContent = cycleCaption(studentsById.get(currentId));
+    showCurrent();
     dwellTimer = setTimeout(step, dwell);
   }
 
-  function stopCycle() {
-    clearTimeout(dwellTimer);
-    if (!cycling) return;
-    cycling = false;
+  function startCycle() {
+    if (!present || running) return;
+    view().unpin();
+    running = true;
     currentId = null;
-    view().highlightStudent(null);
+    view().setHoverSuspended(true);
+    showButton();
+    step();
+  }
+
+  /** Stop the cycle; `quiet` skips touching the view (it is about to be rebuilt). */
+  function stopCycle(quiet = false) {
+    clearTimeout(dwellTimer);
+    clearTimeout(settleTimer);
+    const was = running;
+    running = false;
+    currentId = null;
     clearCaption();
+    showButton();
+    if (!was || quiet) return;
+    view().setHoverSuspended(false);
+    view().highlightStudent(null);
   }
 
-  function arm() {
-    clearTimeout(idleTimer);
-    if (!present || !cycleOn || cycling || view().isPinned()) return;
-    idleTimer = setTimeout(() => {
-      cycling = true;
-      step();
-    }, idle);
-  }
+  const toggleCycle = () => (running ? stopCycle() : startCycle());
 
-  function onInput() {
-    if (!present) return;
-    stopCycle();
-    arm();
-  }
-  for (const type of IDLE_EVENTS) document.addEventListener(type, onInput, { capture: true, passive: true });
+  // A press on the chart takes over: stop first, then the click pins as usual.
+  chart.addEventListener('pointerdown', () => running && stopCycle(), { capture: true });
 
-  function onPinChange(pinned) {
-    if (pinned) {
-      clearTimeout(idleTimer);
-      stopCycle();
-    } else {
-      arm();
-    }
+  // A sort or filter change clears the highlight; keep the cycle on its student,
+  // and place the card again once the pills have moved.
+  function keepCurrent() {
+    if (!running || !currentId) return;
+    showCurrent();
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(() => running && currentId && showCurrent(), SETTLE_MS);
   }
-
-  function setCycle(on) {
-    cycleOn = on;
-    cycleBtn.setAttribute('aria-pressed', String(on));
-    cycleBtn.textContent = on ? 'Auto-cycle on' : 'Auto-cycle off';
-    if (on) arm();
-    else {
-      clearTimeout(idleTimer);
-      stopCycle();
-    }
-  }
+  document.querySelector('.controls').addEventListener('click', (e) => {
+    if (e.target.closest('[data-control] button[data-value]')) keepCurrent();
+  });
 
   // ---- mode --------------------------------------------------------------------
   function apply(next) {
     if (next === present) return;
     present = next;
-    clearTimeout(idleTimer);
-    clearTimeout(dwellTimer);
-    cycling = false;
-    currentId = null;
-    clearCaption();
+    stopCycle(true);
     root.classList.toggle('present', present);
     mount(present);
-    arm();
   }
 
   function exit() {
@@ -174,7 +171,7 @@ export function setupPresentation({ mount, view, studentsById }) {
     root.classList.toggle('lights-down', down);
     lightsBtn.setAttribute('aria-pressed', String(down));
   });
-  cycleBtn.addEventListener('click', () => setCycle(!cycleOn));
+  cycleBtn.addEventListener('click', toggleCycle);
 
   // ---- shortcuts ---------------------------------------------------------------
   const press = (control, value) =>
@@ -187,12 +184,13 @@ export function setupPresentation({ mount, view, studentsById }) {
     e.preventDefault();
     if (action.type === 'rank') press('rank', action.value);
     else if (action.type === 'sort') press('sort', action.value);
-    else if (action.type === 'cycle') setCycle(!cycleOn);
+    else if (action.type === 'cycle') toggleCycle();
     else if (action.type === 'exit') exit();
   });
 
+  showButton();
+
   return {
-    onPinChange,
     start() {
       apply(location.hash === '#present');
       if (!present) mount(false);

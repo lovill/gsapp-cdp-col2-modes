@@ -20,14 +20,14 @@ For projecting the map to a room, click **Present** (top right of the controls) 
 | --- | --- |
 | `1` `2` `3` | Show Primary / Top 2 / All |
 | `D` / `C` | Sort students by design / by computation |
-| `A` | Turn the auto-cycle off or on |
+| `A` | Start or stop the auto-cycle |
 | `Esc` | Leave presentation mode |
 
-- **Auto-cycle:** after 30 seconds without input, each student is highlighted in turn for 5 seconds, with their project title and name written in the line under the title and their brief in a card beside them. Touching the mouse, trackpad or keyboard stops it, and it starts again after another 30 quiet seconds. To keep it from starting, turn it off (`A`) or click a student to pin its highlight (click again, or click empty space, to release it).
+- **Auto-cycle:** press **Start auto-cycle** (or `A`) and each student is highlighted in turn for 5 seconds, starting with the first in the current order, with their project title and name written in the line under the title and their brief in a card beside them. It keeps going while you move the mouse or change the sort or filter, and never starts on its own. Press **Stop auto-cycle** (or `A`) to stop it, or click the chart to stop it and pin what you clicked.
 - **Lights down** switches to the dark palette for a darkened room.
 - **Full screen:** use the browser's own full screen (F11, or Ctrl+Cmd+F on macOS). Escape then leaves full screen first, and a second Escape leaves presentation mode.
 - The layout is designed for a 16:9 screen of at least 1280 × 720. Other shapes still show everything, but smaller.
-- **Rehearsing:** `index.html?idle=3&dwell=1#present` starts the cycle after 3 seconds and moves every second.
+- **Rehearsing:** `index.html?dwell=1#present` makes the auto-cycle move every second.
 
 ## Editing the data
 

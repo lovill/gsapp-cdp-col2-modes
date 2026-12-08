@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { normalize } from '../src/data.js';
-import { shortcutFor, nextCycleIndex, cycleCaption, timings, IDLE_MS, DWELL_MS } from '../src/present.js';
+import { shortcutFor, nextCycleIndex, cycleCaption, timings, DWELL_MS } from '../src/present.js';
 
 const key = (k, extra = {}) => ({ key: k, ctrlKey: false, altKey: false, metaKey: false, target: { tagName: 'BODY' }, ...extra });
 
@@ -64,10 +64,10 @@ test('caption without a title is the name alone', () => {
   assert.equal(cycleCaption(student('student 10', '')), 'student 10');
 });
 
-test('idle and dwell default to 30s and 5s, and can be shortened for testing', () => {
-  assert.deepEqual(timings(''), { idle: IDLE_MS, dwell: DWELL_MS });
-  assert.equal(IDLE_MS, 30_000);
+test('dwell defaults to 5s and can be shortened for rehearsing', () => {
+  assert.deepEqual(timings(''), { dwell: DWELL_MS });
   assert.equal(DWELL_MS, 5_000);
-  assert.deepEqual(timings('?idle=3&dwell=1'), { idle: 3000, dwell: 1000 });
-  assert.deepEqual(timings('?idle=abc&dwell=-2'), { idle: IDLE_MS, dwell: DWELL_MS });
+  assert.deepEqual(timings('?dwell=1'), { dwell: 1000 });
+  assert.deepEqual(timings('?idle=3'), { dwell: DWELL_MS });
+  assert.deepEqual(timings('?dwell=-2'), { dwell: DWELL_MS });
 });
