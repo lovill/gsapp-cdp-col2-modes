@@ -1,5 +1,5 @@
 // SVG rendering, transitions and highlighting for the connected view.
-import { barSegments, cardPosition, geometry, orderModes, sortStudents, spreadY, threadPath } from './layout.js';
+import { barSegments, cardPosition, geometry, orderModes, sortStudents, spreadY, threadPath, wrapTitle } from './layout.js';
 
 // Page widths; presentation mode overrides them in CSS. Rank 3 is also dashed.
 const RANK_WIDTH = { 1: 4.5, 2: 2, 3: 1 };
@@ -186,8 +186,16 @@ export function createView(d3, container, data, tooltip, options = {}) {
   modeSel.append('text').attr('class', 'mode-count').attr('x', g.design.w - pad).attr('y', g.modeCountY);
 
   // ---- student pills -------------------------------------------------------
+  // Page pills: project title over the student's name, with a long title on
+  // two lines in a taller pill. Presentation pills (no name line in the
+  // geometry) and students without a title: one line.
+  const titleLines = new Map(
+    students.map((s) => [s.id, g.studentWrapPillH && s.title ? wrapTitle(s.title) : [s.label]]),
+  );
+  const wrapped = (s) => titleLines.get(s.id).length > 1;
+  const pillH = (s) => (wrapped(s) ? g.studentWrapPillH : g.studentPillH);
   function studentTransform(s) {
-    return `translate(${g.students.x},${studentY.get(s.id) - g.studentPillH / 2})`;
+    return `translate(${g.students.x},${studentY.get(s.id) - pillH(s) / 2})`;
   }
   const studentSel = studentLayer
     .selectAll('g.student')
@@ -196,25 +204,84 @@ export function createView(d3, container, data, tooltip, options = {}) {
     .attr('class', 'student node')
     .attr('tabindex', 0)
     .attr('transform', studentTransform)
+    .style('--pill-cx', `${g.students.w / 2}px`)
+    .style('--pill-cy', (s) => `${pillH(s) / 2}px`)
     .attr('aria-label', studentAriaLabel);
-  studentSel.append('rect').attr('class', 'pill').attr('width', g.students.w).attr('height', g.studentPillH).attr('rx', g.studentPillH / 2);
-  // Page pills: project title over the student's name. Presentation pills
-  // (no name line in the geometry) and students without a title: one line.
-  const twoLines = (s) => g.studentNameY != null && !!s.title;
   studentSel
-    .append('text')
-    .attr('class', 'student-label')
-    .attr('x', g.students.w / 2)
-    .attr('y', (s) => (twoLines(s) ? g.studentTitleY : g.studentLabelY))
-    .text((s) => s.label);
+    .append('rect')
+    .attr('class', 'pill')
+    .attr('width', g.students.w)
+    .attr('height', pillH)
+    .attr('rx', (s) => pillH(s) / 2);
+  const withName = (s) => g.studentNameY != null && !!s.title;
+  studentSel.each(function (s) {
+    const lines = titleLines.get(s.id);
+    const ys = wrapped(s) ? g.studentWrapTitleY : [withName(s) ? g.studentTitleY : g.studentLabelY];
+    const label = d3
+      .select(this)
+      .append('text')
+      .attr('class', wrapped(s) ? 'student-label is-wrapped' : 'student-label')
+      .attr('x', g.students.w / 2);
+    lines.forEach((line, i) => label.append('tspan').attr('x', g.students.w / 2).attr('y', ys[i]).text(line));
+  });
   studentSel
-    .filter(twoLines)
+    .filter(withName)
     .append('text')
     .attr('class', 'student-name')
     .attr('x', g.students.w / 2)
-    .attr('y', g.studentNameY)
+    .attr('y', (s) => (wrapped(s) ? g.studentWrapNameY : g.studentNameY))
     .text((s) => s.name);
   studentSel.sort((a, b) => studentY.get(a.id) - studentY.get(b.id)); // tab order follows visual order
+
+  // ---- fit labels inside their pills ----------------------------------------
+  // Each label is measured in the browser. One too wide is set smaller, down to
+  // the geometry's floor, and past that cut with an ellipsis; the full text
+  // stays in the mode tooltip, the student's aria-label and the brief card.
+  const fullText = new WeakMap(); // tspan or text node -> its full text
+  const cutTitles = new Set(); // ids of students whose title was cut
+  function fitText(text, maxW, minSize) {
+    const node = text.node();
+    const spans = text.selectAll('tspan').nodes();
+    const parts = spans.length ? spans : [node];
+    for (const p of parts) {
+      if (fullText.has(p)) p.textContent = fullText.get(p);
+      else fullText.set(p, p.textContent);
+    }
+    node.style.fontSize = '';
+    const widest = () => Math.max(...parts.map((p) => p.getComputedTextLength()));
+    const w = widest();
+    if (!(w > maxW)) return false;
+    const size = parseFloat(getComputedStyle(node).fontSize);
+    node.style.fontSize = `${Math.max(minSize, (size * maxW) / w)}px`;
+    if (!(widest() > maxW)) return false;
+    for (const p of parts) {
+      const full = fullText.get(p);
+      if (p.getComputedTextLength() <= maxW) continue;
+      let lo = 0;
+      let hi = full.length;
+      while (lo < hi) {
+        const mid = (lo + hi + 1) >> 1;
+        p.textContent = `${full.slice(0, mid).trimEnd()}…`;
+        if (p.getComputedTextLength() <= maxW) lo = mid;
+        else hi = mid - 1;
+      }
+      p.textContent = `${full.slice(0, lo).trimEnd()}…`;
+    }
+    return true;
+  }
+  function fitLabels() {
+    if (!svg.node().isConnected) return;
+    modeSel.each(function () {
+      fitText(d3.select(this).select('.mode-label'), g.design.w - 2 * pad, g.modeLabelMin);
+    });
+    cutTitles.clear();
+    studentSel.each(function (s) {
+      if (fitText(d3.select(this).select('.student-label'), g.students.w - 2 * g.studentPad, g.studentLabelMin)) {
+        cutTitles.add(s.id);
+      }
+    });
+    if (cardStudent) showCard(cardStudent);
+  }
 
   // ---- filter-derived adjacency and counts --------------------------------
   let byStudent;
@@ -287,7 +354,10 @@ export function createView(d3, container, data, tooltip, options = {}) {
   // The student's name, then the brief. It sits in the corridor between the two
   // mode columns (under the pill, or above it near the bottom), so it never
   // covers a mode pill.
+  // A brief too long to fit above or below the pill is set smaller in a wider
+  // card ("is-compact"), so the card never has to cover the pill.
   const CARD_MAX_W = g.variant === 'present' ? 420 : 360;
+  const CARD_COMPACT_W = g.variant === 'present' ? 560 : 480;
   const CARD_GAP = 8;
   const EDGE = 8;
   let cardStudent = null;
@@ -301,7 +371,8 @@ export function createView(d3, container, data, tooltip, options = {}) {
     }
     const name = document.createElement('p');
     name.className = 'brief-card-name';
-    name.textContent = cardStudent.name;
+    // a title cut short on its pill is given in full here
+    name.textContent = cutTitles.has(cardStudent.id) ? studentTitleAndName(cardStudent) : cardStudent.name;
     const text = document.createElement('p');
     text.className = 'brief-card-text';
     text.textContent = cardStudent.brief;
@@ -324,23 +395,33 @@ export function createView(d3, container, data, tooltip, options = {}) {
       top: Math.max(c.top, 0),
       bottom: Math.min(c.bottom, window.innerHeight),
     };
-    const width = Math.max(0, Math.min(CARD_MAX_W, corridor.right - corridor.left - 2 * EDGE));
-    card.style.width = `${width}px`;
-    const { x, y } = cardPosition({
-      pill: pill.getBoundingClientRect(),
-      corridor,
-      bounds,
-      width,
-      height: card.offsetHeight,
-      gap: CARD_GAP,
-      edge: EDGE,
-    });
+    const place = (compact) => {
+      card.classList.toggle('is-compact', compact);
+      const width = Math.max(0, Math.min(compact ? CARD_COMPACT_W : CARD_MAX_W, corridor.right - corridor.left - 2 * EDGE));
+      card.style.width = `${width}px`;
+      return cardPosition({
+        pill: pill.getBoundingClientRect(),
+        corridor,
+        bounds,
+        width,
+        height: card.offsetHeight,
+        gap: CARD_GAP,
+        edge: EDGE,
+      });
+    };
+    let p = place(false);
+    if (!p.fits) p = place(true);
+    const { x, y } = p;
     card.style.left = `${x}px`;
     card.style.top = `${y}px`;
   }
   const onViewportChange = () => placeCard();
   window.addEventListener('scroll', onViewportChange, { passive: true });
   window.addEventListener('resize', onViewportChange);
+
+  fitLabels();
+  // measure again once the web font has loaded, as it changes the widths
+  document.fonts?.ready.then(fitLabels);
 
   function forMode(m) {
     const direct = byMode.get(m.id);
@@ -518,9 +599,11 @@ export function createView(d3, container, data, tooltip, options = {}) {
       if (on) hideTooltip();
     },
     /** Highlight one student as hovering it would; null clears. Ignored while a highlight is pinned. */
+    /** Auto-cycle highlight: like a hover, with the student's pill featured (bolder, larger). */
     highlightStudent(id) {
       if (state.pinned) return;
       const s = id == null ? null : students.find((x) => x.id === id);
+      studentSel.classed('is-featured', (d) => d === s);
       if (s) highlight(...forStudent(s));
       else clear();
       hideTooltip();

@@ -11,7 +11,7 @@ The view SHALL show three columns: modes of design on the left, students' projec
 
 #### Scenario: Initial render
 - **WHEN** the page loads with a valid dataset
-- **THEN** the left column lists all nine design modes, the middle column lists every student, and the right column lists all ten computation modes
+- **THEN** the left column lists all nine design modes, the middle column lists every student, and the right column lists all eleven computation modes
 - **AND** every listed student-mode pair is drawn as a thread
 
 #### Scenario: Column headers
@@ -24,16 +24,16 @@ By default, the design column SHALL be ordered from questioning at the top to re
 #### Scenario: Column ends
 - **WHEN** the view is displayed with both mode columns in gradient order
 - **THEN** Critique is the top design mode and Problem-solving the bottom one
-- **AND** Analog is the top computation mode and Sensing the bottom one
+- **AND** Low-tech / analog computation is the top computation mode and Sensing / capturing the bottom one
 - **AND** the gradient end labels (questioning/resolving, direct/ambient) are visible
 
 ### Requirement: Thread weight encodes rank
 Thread stroke width SHALL encode the rank of the mode for that student: rank 1 thickest, rank 2 medium, rank 3 thinnest. Rank 1 SHALL be at least twice as wide as rank 2. Rank 3 threads SHALL also be dashed, and ranks 1 and 2 solid. Highlighting SHALL keep each thread's width and dash. A legend SHALL explain the three line styles.
 
 #### Scenario: Primary and tertiary threads
-- **WHEN** a student has Enabling as design mode 1 and Problem-solving as design mode 3
-- **THEN** the thread to Enabling is drawn thicker than the thread to Problem-solving
-- **AND** the thread to Problem-solving is dashed and the thread to Enabling is solid
+- **WHEN** a student has Infrastructural / tool-making as design mode 1 and Problem-solving as design mode 3
+- **THEN** the thread to Infrastructural / tool-making is drawn thicker than the thread to Problem-solving
+- **AND** the thread to Problem-solving is dashed and the thread to Infrastructural / tool-making is solid
 
 #### Scenario: Highlight keeps the style
 - **WHEN** the user hovers a student with a rank-3 mode
@@ -66,7 +66,7 @@ The view SHALL provide a toggle with two options, "by design" and "by computatio
 - **THEN** students are grouped in the same top-to-bottom order as their rank-1 computation modes in the computation column
 
 #### Scenario: Tie-break within a primary mode
-- **WHEN** two students share Enabling as design mode 1, and one has Critique as design mode 2 while the other has no further design modes, with the design column in gradient order
+- **WHEN** two students share Infrastructural / tool-making as design mode 1, and one has Critique as design mode 2 while the other has no further design modes, with the design column in gradient order
 - **THEN** in "by design" order the student with Critique sits closer to the questioning end than the other
 
 #### Scenario: Full tie ordered by title
@@ -107,8 +107,8 @@ The view SHALL provide a rank filter with the options Primary, Top 2 and All. Th
 Hovering a student SHALL highlight that student, all of their visible threads and the modes those threads reach, and SHALL fade all other elements and threads.
 
 #### Scenario: Hover a student
-- **WHEN** the user hovers student 20 (design: Enabling, Advocacy / activist; computation: Generating)
-- **THEN** student 20, its three threads, and Enabling, Advocacy / activist and Generating are emphasised
+- **WHEN** the user hovers student 20 (design: Infrastructural / tool-making, Advocacy / activist; computation: Generating)
+- **THEN** student 20, its three threads, and Infrastructural / tool-making, Advocacy / activist and Generating are emphasised
 - **AND** all other students, modes and threads are faded
 
 ### Requirement: Hover highlights a mode's connections
@@ -242,8 +242,8 @@ The brief card SHALL sit next to the student's pill in the space between the two
 Each mode pill SHALL show a horizontal bar whose length is proportional to the number of students connected to it under the current rank filter. Both columns SHALL use one scale, on which the busiest mode fills the full track. The part of the bar for students with this mode at rank 1 SHALL be drawn solid, and the rest lighter. A mode with no students SHALL show only the empty track. The bar SHALL animate when the filter changes, unless reduced motion is requested.
 
 #### Scenario: Busiest mode fills the track
-- **WHEN** the rank filter is All and Enabling has 10 students, more than any other mode
-- **THEN** Enabling's bar fills its whole track
+- **WHEN** the rank filter is All and Infrastructural / tool-making has 10 students, more than any other mode
+- **THEN** Infrastructural / tool-making's bar fills its whole track
 - **AND** Critique's bar, with 2 students, is one fifth as long
 
 #### Scenario: Shared scale across columns

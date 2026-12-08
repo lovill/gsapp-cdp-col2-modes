@@ -51,92 +51,93 @@ function parseCsv(text) {
 test('design modes are ordered resolving -> questioning', () => {
   assert.deepEqual(DESIGN_MODES, [
     'Problem-solving',
-    'Enabling',
+    'Infrastructural / tool-making',
     'Informational / educational',
     'Investigative / evidentiary',
     'Participatory',
     'Experiential / poetic',
     'Advocacy / activist',
-    'Speculation',
+    'Speculative',
     'Critique',
   ]);
 });
 
 test('computation modes are ordered direct -> ambient', () => {
   assert.deepEqual(COMPUTATION_MODES, [
-    'Analog',
-    'Tool-making',
-    'Fabricating',
-    'Mapping',
-    'Simulating',
-    'Generating',
-    'Automating',
-    'Archiving',
-    'Networking',
-    'Sensing',
+    'Low-tech / analog computation',
+    'Tool-making / automating',
+    'Fabricating / materialising',
+    'Mapping / analysing',
+    'Data analysis',
+    'Data visualization',
+    'Simulating / world-building',
+    'Generating / predicting',
+    'Archiving / recording',
+    'Networking / platforming',
+    'Sensing / capturing',
   ]);
 });
 
 test('all modes are present even when unused', () => {
-  const data = normalize([row('a', ['Enabling'], ['Mapping'])]);
+  const data = normalize([row('a', ['Infrastructural / tool-making'], ['Mapping / analysing'])]);
   assert.equal(data.designModes.length, 9);
-  assert.equal(data.computationModes.length, 10);
+  assert.equal(data.computationModes.length, 11);
 });
 
 test('single mode per side', () => {
-  const { students, links, warnings } = normalize([row('a', ['Enabling'], ['Mapping'])]);
+  const { students, links, warnings } = normalize([row('a', ['Infrastructural / tool-making'], ['Mapping / analysing'])]);
   assert.equal(students.length, 1);
-  assert.deepEqual(students[0].design.map((e) => [e.mode.label, e.rank]), [['Enabling', 1]]);
-  assert.deepEqual(students[0].computation.map((e) => [e.mode.label, e.rank]), [['Mapping', 1]]);
+  assert.deepEqual(students[0].design.map((e) => [e.mode.label, e.rank]), [['Infrastructural / tool-making', 1]]);
+  assert.deepEqual(students[0].computation.map((e) => [e.mode.label, e.rank]), [['Mapping / analysing', 1]]);
   assert.equal(links.length, 2);
   assert.equal(warnings.length, 0);
 });
 
 test('three ranked modes on a side', () => {
-  const { students } = normalize([row('a', ['Enabling'], ['Analog', 'Generating', 'Simulating'])]);
+  const { students } = normalize([row('a', ['Infrastructural / tool-making'], ['Low-tech / analog computation', 'Generating / predicting', 'Simulating / world-building'])]);
   assert.deepEqual(
     students[0].computation.map((e) => [e.mode.label, e.rank]),
-    [['Analog', 1], ['Generating', 2], ['Simulating', 3]],
+    [['Low-tech / analog computation', 1], ['Generating / predicting', 2], ['Simulating / world-building', 3]],
   );
 });
 
 test('surrounding whitespace is trimmed', () => {
-  const { students, warnings } = normalize([row(' a ', [' Enabling'], [' Mapping '])]);
+  const { students, warnings } = normalize([row(' a ', [' Infrastructural / tool-making'], ['\tMapping / analysing '])]);
   assert.equal(students[0].label, 'a');
-  assert.equal(students[0].computation[0].mode.label, 'Mapping');
+  assert.equal(students[0].computation[0].mode.label, 'Mapping / analysing');
   assert.equal(warnings.length, 0);
 });
 
 test('unknown mode is reported and skipped, other modes kept', () => {
-  const { students, warnings } = normalize([row('student 9', ['Critique'], ['Sensing', 'Mappping'])]);
+  const { students, warnings } = normalize([row('student 9', ['Critique'], ['Sensing / capturing', 'Mappping'])]);
   assert.deepEqual(warnings, [
     { student: 'student 9', column: 'computation mode 2', value: 'Mappping', kind: 'unknown' },
   ]);
-  assert.deepEqual(students[0].computation.map((e) => e.mode.label), ['Sensing']);
+  assert.deepEqual(students[0].computation.map((e) => e.mode.label), ['Sensing / capturing']);
   assert.deepEqual(students[0].design.map((e) => e.mode.label), ['Critique']);
 });
 
 test('duplicate mode keeps the highest rank and is reported', () => {
   const { students, links, warnings } = normalize([
-    row('a', ['Enabling', 'Critique', 'Enabling'], ['Mapping']),
+    row('a', ['Infrastructural / tool-making', 'Critique', 'Infrastructural / tool-making'], ['Mapping / analysing']),
   ]);
-  assert.deepEqual(students[0].design.map((e) => [e.mode.label, e.rank]), [['Enabling', 1], ['Critique', 2]]);
-  assert.equal(links.filter((l) => l.mode.label === 'Enabling').length, 1);
+  assert.deepEqual(students[0].design.map((e) => [e.mode.label, e.rank]), [['Infrastructural / tool-making', 1], ['Critique', 2]]);
+  assert.equal(links.filter((l) => l.mode.label === 'Infrastructural / tool-making').length, 1);
   assert.equal(warnings.length, 1);
   assert.equal(warnings[0].kind, 'duplicate');
   assert.equal(warnings[0].column, 'design mode 3');
 });
 
 test('blank rows are ignored', () => {
-  const { students } = normalize([row('a', ['Enabling'], ['Mapping']), row(''), {}]);
+  const { students } = normalize([row('a', ['Infrastructural / tool-making'], ['Mapping / analysing']), row(''), {}]);
   assert.equal(students.length, 1);
 });
 
-test('real dataset: 25 students, 97 links, no warnings', () => {
-  const text = readFileSync(new URL('../data/students.csv', import.meta.url), 'utf8');
+test('real dataset: 25 students, 133 links, no warnings', () => {
+  const text = readFileSync(new URL('../data/design-comp-modes-data-normalized.csv', import.meta.url), 'utf8');
   const { students, links, warnings } = normalize(parseCsv(text));
   assert.equal(students.length, 25);
-  assert.equal(links.length, 97);
+  assert.equal(links.length, 133);
   assert.deepEqual(warnings, []);
   assert.equal(links.filter((l) => l.rank === 1).length, 50);
 });
@@ -144,26 +145,26 @@ test('real dataset: 25 students, 97 links, no warnings', () => {
 // ---- project title and brief ----------------------------------------------------
 
 const realData = () =>
-  normalize(parseCsv(readFileSync(new URL('../data/students.csv', import.meta.url), 'utf8')));
+  normalize(parseCsv(readFileSync(new URL('../data/design-comp-modes-data-normalized.csv', import.meta.url), 'utf8')));
 
 test('real dataset: name, project title and brief are read', () => {
-  const s = realData().students.find((x) => x.name === 'student 7');
-  assert.equal(s.title, 'Shadow Zoning');
-  assert.equal(s.label, 'Shadow Zoning');
-  assert.equal(s.brief, 'A generative tool that teaches planners how future towers will steal light from existing parks.');
+  const s = realData().students.find((x) => x.name === 'Waner Li');
+  assert.equal(s.title, 'Grow in the Glow');
+  assert.equal(s.label, 'Grow in the Glow');
+  assert.equal(s.brief, 'A city-building game that explores how buildings share light resources and questions endless growth.');
 });
 
 test('title and brief are trimmed; label falls back to the name', () => {
   const { students } = normalize([
-    { ...row('a', ['Enabling'], ['Mapping']), 'project title': '  Heat Ledger ', 'project brief': ' Maps. ' },
-    { ...row('b', ['Enabling'], ['Mapping']), 'project title': '', 'project brief': '' },
+    { ...row('a', ['Infrastructural / tool-making'], ['Mapping / analysing']), 'project title': '  Heat Ledger ', 'project brief': ' Maps. ' },
+    { ...row('b', ['Infrastructural / tool-making'], ['Mapping / analysing']), 'project title': '', 'project brief': '' },
   ]);
   assert.deepEqual([students[0].name, students[0].title, students[0].brief, students[0].label], ['a', 'Heat Ledger', 'Maps.', 'Heat Ledger']);
   assert.deepEqual([students[1].name, students[1].title, students[1].brief, students[1].label], ['b', '', '', 'b']);
 });
 
 test('older CSV without project columns still loads, with no warnings', () => {
-  const csv = 'student,design mode 1,design mode 2,design mode 3,computation mode 1,computation mode 2,computation mode 3\nstudent 1,Enabling,,,Analog,,\n';
+  const csv = 'student,design mode 1,design mode 2,design mode 3,computation mode 1,computation mode 2,computation mode 3\nstudent 1,Infrastructural / tool-making,,,Low-tech / analog computation,,\n';
   const { students, warnings } = normalize(parseCsv(csv));
   assert.equal(students.length, 1);
   assert.deepEqual([students[0].title, students[0].brief, students[0].label], ['', '', 'student 1']);
@@ -173,15 +174,15 @@ test('older CSV without project columns still loads, with no warnings', () => {
 test('a quoted brief may contain commas; the mode columns after it are still read', () => {
   const csv =
     'student,project title,project brief,design mode 1,design mode 2,design mode 3,computation mode 1,computation mode 2,computation mode 3\n' +
-    'student 1,Block Notes,"Maps, stories and sensors for one ""block"".",Enabling,,,Mapping,Sensing,\n';
+    'student 1,Block Notes,"Maps, stories and sensors for one ""block"".",Infrastructural / tool-making,,,Mapping / analysing,Sensing / capturing,\n';
   const { students, warnings } = normalize(parseCsv(csv));
   assert.equal(students[0].brief, 'Maps, stories and sensors for one "block".');
-  assert.deepEqual(students[0].design.map((e) => e.mode.label), ['Enabling']);
-  assert.deepEqual(students[0].computation.map((e) => e.mode.label), ['Mapping', 'Sensing']);
+  assert.deepEqual(students[0].design.map((e) => e.mode.label), ['Infrastructural / tool-making']);
+  assert.deepEqual(students[0].computation.map((e) => e.mode.label), ['Mapping / analysing', 'Sensing / capturing']);
   assert.deepEqual(warnings, []);
 });
 
 test('warnings name the student, not the project title', () => {
-  const { warnings } = normalize([{ ...row('student 9', ['Critik'], ['Sensing']), 'project title': 'Unbuilt Promises' }]);
+  const { warnings } = normalize([{ ...row('student 9', ['Critik'], ['Sensing / capturing']), 'project title': 'Unbuilt Promises' }]);
   assert.equal(warnings[0].student, 'student 9');
 });

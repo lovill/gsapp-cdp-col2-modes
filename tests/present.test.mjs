@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { normalize } from '../src/data.js';
-import { shortcutFor, nextCycleIndex, cycleCaption, timings, DWELL_MS } from '../src/present.js';
+import { shortcutFor, nextCycleIndex, cycleCaption, timings, DWELL_MS, REST_MS } from '../src/present.js';
 
 const key = (k, extra = {}) => ({ key: k, ctrlKey: false, altKey: false, metaKey: false, target: { tagName: 'BODY' }, ...extra });
 
@@ -53,7 +53,7 @@ test('cycle index starts at 0, advances and wraps', () => {
 
 // Caption: "project title · student name", or just the name without a title.
 const student = (name, title) =>
-  normalize([{ student: name, 'project title': title, 'design mode 1': 'Problem-solving', 'computation mode 1': 'Networking' }])
+  normalize([{ student: name, 'project title': title, 'design mode 1': 'Problem-solving', 'computation mode 1': 'Networking / platforming' }])
     .students[0];
 
 test('caption is the project title and the student name', () => {
@@ -64,10 +64,11 @@ test('caption without a title is the name alone', () => {
   assert.equal(cycleCaption(student('student 10', '')), 'student 10');
 });
 
-test('dwell defaults to 5s and can be shortened for rehearsing', () => {
-  assert.deepEqual(timings(''), { dwell: DWELL_MS });
+test('dwell defaults to 5s and the full-map rest to 10s; both shorten for rehearsing', () => {
+  assert.deepEqual(timings(''), { dwell: DWELL_MS, rest: REST_MS });
   assert.equal(DWELL_MS, 5_000);
-  assert.deepEqual(timings('?dwell=1'), { dwell: 1000 });
-  assert.deepEqual(timings('?idle=3'), { dwell: DWELL_MS });
-  assert.deepEqual(timings('?dwell=-2'), { dwell: DWELL_MS });
+  assert.equal(REST_MS, 10_000);
+  assert.deepEqual(timings('?dwell=1'), { dwell: 1000, rest: 2000 });
+  assert.deepEqual(timings('?idle=3'), { dwell: DWELL_MS, rest: REST_MS });
+  assert.deepEqual(timings('?dwell=-2'), { dwell: DWELL_MS, rest: REST_MS });
 });

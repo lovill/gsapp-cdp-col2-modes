@@ -23,48 +23,48 @@ test('design column puts Critique on top, computation puts Analog on top', () =>
   const bottom = (modes) => modes.find((m) => visualIndex(m, modes.length) === modes.length - 1).label;
   assert.equal(top(designModes), 'Critique');
   assert.equal(bottom(designModes), 'Problem-solving');
-  assert.equal(top(computationModes), 'Analog');
-  assert.equal(bottom(computationModes), 'Sensing');
+  assert.equal(top(computationModes), 'Low-tech / analog computation');
+  assert.equal(bottom(computationModes), 'Sensing / capturing');
 });
 
 test('sort by design groups students by rank-1 design mode in column order', () => {
   const { students } = normalize([
-    row('a', ['Problem-solving'], ['Sensing']),
-    row('b', ['Critique'], ['Analog']),
-    row('c', ['Participatory'], ['Mapping']),
+    row('a', ['Problem-solving'], ['Sensing / capturing']),
+    row('b', ['Critique'], ['Low-tech / analog computation']),
+    row('c', ['Participatory'], ['Mapping / analysing']),
   ]);
   assert.deepEqual(labels(sortStudents(students, 'design', grad(9))), ['b', 'c', 'a']);
 });
 
 test('sort by computation groups students by rank-1 computation mode in column order', () => {
   const { students } = normalize([
-    row('a', ['Problem-solving'], ['Sensing']),
-    row('b', ['Critique'], ['Analog']),
-    row('c', ['Participatory'], ['Mapping']),
+    row('a', ['Problem-solving'], ['Sensing / capturing']),
+    row('b', ['Critique'], ['Low-tech / analog computation']),
+    row('c', ['Participatory'], ['Mapping / analysing']),
   ]);
   assert.deepEqual(labels(sortStudents(students, 'computation', grad(10))), ['b', 'c', 'a']);
 });
 
 test('tie-break: secondary mode toward questioning sorts higher', () => {
   const { students } = normalize([
-    row('plain', ['Enabling'], ['Analog']),
-    row('leans-critique', ['Enabling', 'Critique'], ['Analog']),
+    row('plain', ['Infrastructural / tool-making'], ['Low-tech / analog computation']),
+    row('leans-critique', ['Infrastructural / tool-making', 'Critique'], ['Low-tech / analog computation']),
   ]);
   assert.deepEqual(labels(sortStudents(students, 'design', grad(9))), ['leans-critique', 'plain']);
 });
 
 test('final tie-break is natural label order', () => {
   const { students } = normalize([
-    row('student 10', ['Enabling'], ['Analog']),
-    row('student 2', ['Enabling'], ['Analog']),
+    row('student 10', ['Infrastructural / tool-making'], ['Low-tech / analog computation']),
+    row('student 2', ['Infrastructural / tool-making'], ['Low-tech / analog computation']),
   ]);
   assert.deepEqual(labels(sortStudents(students, 'design', grad(9))), ['student 2', 'student 10']);
 });
 
 test('students with no mode on the side sort last', () => {
   const { students } = normalize([
-    row('none', [], ['Analog']),
-    row('pslv', ['Problem-solving'], ['Analog']),
+    row('none', [], ['Low-tech / analog computation']),
+    row('pslv', ['Problem-solving'], ['Low-tech / analog computation']),
   ]);
   assert.deepEqual(labels(sortStudents(students, 'design', grad(9))), ['pslv', 'none']);
 });
@@ -103,7 +103,7 @@ test('present geometry shows the project title only', () => {
   const g = geometry(25, [9, 10], 'present');
   assert.equal(g.studentTitleY, null);
   assert.equal(g.studentNameY, null);
-  assert.deepEqual(g.students, { x: 640, w: 280 });
+  assert.deepEqual(g.students, { x: 600, w: 360 });
 });
 
 test('present geometry is a wide 1560 x 800 layout', () => {
@@ -142,17 +142,17 @@ const withTitle = (student, title, d, c) => ({ ...row(student, d, c), 'project t
 
 test('full tie is ordered by project title', () => {
   const { students } = normalize([
-    withTitle('student 24', 'Permit Pilot', ['Enabling'], ['Automating']),
-    withTitle('student 5', 'Listening Stoops', ['Enabling'], ['Sensing']),
+    withTitle('student 24', 'Permit Pilot', ['Infrastructural / tool-making'], ['Tool-making / automating']),
+    withTitle('student 5', 'Listening Stoops', ['Infrastructural / tool-making'], ['Sensing / capturing']),
   ]);
   assert.deepEqual(labels(sortStudents(students, 'design', grad(9))), ['Listening Stoops', 'Permit Pilot']);
 });
 
 test('a student without a title is ordered by name among titles', () => {
   const { students } = normalize([
-    withTitle('student 1', 'Zebra Crossings', ['Enabling'], ['Analog']),
-    withTitle('Maya', '', ['Enabling'], ['Analog']),
-    withTitle('student 2', 'Alley Light', ['Enabling'], ['Analog']),
+    withTitle('student 1', 'Zebra Crossings', ['Infrastructural / tool-making'], ['Low-tech / analog computation']),
+    withTitle('Maya', '', ['Infrastructural / tool-making'], ['Low-tech / analog computation']),
+    withTitle('student 2', 'Alley Light', ['Infrastructural / tool-making'], ['Low-tech / analog computation']),
   ]);
   assert.deepEqual(labels(sortStudents(students, 'design', grad(9))), ['Alley Light', 'Maya', 'Zebra Crossings']);
 });
@@ -255,4 +255,52 @@ test('sortStudents follows a column sorted by connections', () => {
   const students = [st('a', 0), st('b', 1), st('c', 2)];
   const sorted = sortStudents(students, 'computation', (m) => pos.get(m.id));
   assert.deepEqual(sorted.map((s) => s.label), ['c', 'b', 'a']);
+});
+
+test('card that fits neither side never covers its pill, and says so', () => {
+  const pill = pillAt(400);
+  const p = cardPosition({ pill, corridor, bounds, width: 360, height: 600 });
+  assert.equal(p.fits, false);
+  assert.ok(p.y >= pill.bottom || p.y + 600 <= pill.top, `card ${p.y}..${p.y + 600} covers pill ${pill.top}..${pill.bottom}`);
+});
+
+test('a card that fits reports fits', () => {
+  assert.equal(cardPosition({ pill: pillAt(400), corridor, bounds, width: 360, height: 90 }).fits, true);
+  assert.equal(cardPosition({ pill: pillAt(840), corridor, bounds, width: 360, height: 90 }).fits, true);
+});
+
+// ---- long project titles ------------------------------------------------------
+
+import { wrapTitle, TITLE_WRAP_CHARS } from '../src/layout.js';
+
+test('short titles stay on one line', () => {
+  assert.deepEqual(wrapTitle('Grow in the Glow'), ['Grow in the Glow']);
+  assert.deepEqual(wrapTitle(''), ['']);
+});
+
+test('long titles break after a colon when both lines fit', () => {
+  assert.deepEqual(wrapTitle('Pocket Protocol: Urban Sitting'), ['Pocket Protocol:', 'Urban Sitting']);
+  assert.deepEqual(wrapTitle('STROLLANE · NYC: Find Your Kind of Walk'), ['STROLLANE · NYC:', 'Find Your Kind of Walk']);
+});
+
+test('otherwise the most balanced break', () => {
+  assert.deepEqual(wrapTitle('KITKIT: Spatially Adaptive Cat Furniture'), ['KITKIT: Spatially', 'Adaptive Cat Furniture']);
+  const [a, b] = wrapTitle('Drawing Intelligence: Sketching as a Computational Language');
+  assert.ok(Math.abs(a.length - b.length) <= 4);
+  assert.ok(a.length <= TITLE_WRAP_CHARS + 3 && b.length <= TITLE_WRAP_CHARS + 3);
+});
+
+test('wrapped geometry: taller rows and every line inside the taller pill', () => {
+  const g = geometry(25, [9, 11], 'page', { wrap: true });
+  assert.ok(g.rowH >= g.studentWrapPillH + 4, 'room between neighbouring wrapped pills');
+  assert.ok(g.studentWrapTitleY[0] < g.studentWrapTitleY[1] && g.studentWrapTitleY[1] < g.studentWrapNameY);
+  assert.ok(g.studentWrapNameY < g.studentWrapPillH);
+  assert.equal(geometry(25, [9, 11], 'present', { wrap: true }).studentWrapPillH, null);
+});
+
+test('label floors: presentation stays at or above the spec minimums at 1280x720', () => {
+  const g = geometry(25, [9, 11], 'present');
+  // the SVG renders at about 0.785px per unit at 1280x720 (presentation design note)
+  assert.ok(g.studentLabelMin * 0.785 >= 11, 'long project titles at least 11px');
+  assert.ok(g.modeLabelMin * 0.785 >= 15, 'mode labels at least 15px');
 });

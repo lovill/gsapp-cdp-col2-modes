@@ -226,6 +226,19 @@ body {
 
 .student .pill { fill: var(--student-fill); stroke: var(--student-stroke); }
 .student-label { font-size: 12.5px; font-weight: 500; fill: var(--student-ink); text-anchor: middle; }
+.student-label.is-wrapped { font-size: 11.5px; }
+
+/* Auto-cycle: the highlighted student's pill is bolder and a little larger,
+   scaled about the pill's centre (--pill-cx/--pill-cy, set by render.js). */
+.student > * {
+  transform-origin: var(--pill-cx) var(--pill-cy);
+  transition: transform 200ms ease;
+}
+.student.is-featured > * { transform: scale(1.1); }
+.student.is-featured .student-label,
+.student.is-featured .student-name { font-weight: 700; }
+.node.student.is-featured .pill { stroke-width: 2.5; }
+@media (prefers-reduced-motion: reduce) { .student > * { transition: none; } }
 .student-name { font-size: 10px; fill: var(--student-name-ink); text-anchor: middle; }
 
 /* ---- highlight ------------------------------------------------------------ */
@@ -280,6 +293,8 @@ body {
   letter-spacing: 0;
 }
 .brief-card[hidden] { display: none; }
+/* long briefs: smaller text in a wider card so it fits beside the pill */
+.brief-card.is-compact .brief-card-text { font-size: 14px; }
 
 @media (prefers-reduced-motion: reduce) {
   .node, .link .thread { transition: none; }
@@ -376,10 +391,9 @@ html.present .page-header,
 html.present .warnings,
 html.present #present-enter { display: none; }
 
-/* order: title row, the page's titled controls and legend, the cycle caption, the chart */
+/* order: title row, the page's titled controls and legend, the chart */
 html.present .present-strip { display: flex; flex-direction: column; gap: 6px; flex: none; order: -1; }
 html.present .controls { margin: 0; flex: none; gap: 8px 24px; }
-html.present .present-key { display: block; }
 
 .present-row {
   display: flex;
@@ -400,19 +414,18 @@ html.present .present-key { display: block; }
 
 .present-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; }
 
+/* Cycle caption: read out by screen readers only; the highlighted pill and
+   its brief card show the audience whose project it is. */
 .present-key {
-  display: none;
-  margin: 0;
-  min-height: 22px;
-  font-family: var(--font-ui);
-  font-weight: 500;
-  font-size: 17px;
-  line-height: 22px;
-  letter-spacing: var(--tracking-ui);
-  color: var(--ink);
-  white-space: nowrap;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 html.present .chart { flex: 1; min-height: 0; overflow: hidden; display: flex; }
@@ -432,9 +445,11 @@ html.present .link.rank-2 .thread { stroke-width: 3.2; }
 html.present .link.rank-3 .thread { stroke-width: 1.6; stroke-dasharray: 5 4; }
 html.present .node .pill { stroke-width: 1; }
 html.present .node.is-hot .pill { stroke-width: 2.25; }
+html.present .node.student.is-featured .pill { stroke-width: 3; }
 html.present .node:focus-visible .pill { stroke-width: 3; }
 
 html.present .tooltip { font-size: 16px; padding: 6px 10px; }
 html.present .brief-card { padding: 12px 16px 14px; }
 html.present .brief-card-name { font-size: 16px; }
 html.present .brief-card-text { font-size: 22px; }
+html.present .brief-card.is-compact .brief-card-text { font-size: 16px; }

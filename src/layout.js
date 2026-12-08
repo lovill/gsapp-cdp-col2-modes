@@ -59,12 +59,38 @@ export function sortStudents(students, side, position) {
   });
 }
 
+/** Titles longer than this wrap onto two lines on the page. */
+export const TITLE_WRAP_CHARS = 28;
+
+/**
+ * Split a long project title into two lines. A break right after a colon
+ * wins when both lines then fit `max`; otherwise the most balanced break.
+ * Never breaks next to a middle dot. Short titles (and titles with no space)
+ * stay on one line.
+ * @returns {string[]} one or two lines
+ */
+export function wrapTitle(title, max = TITLE_WRAP_CHARS) {
+  if (!title || title.length <= max) return [title];
+  let best = null;
+  for (let i = 0; i < title.length; i++) {
+    if (title[i] !== ' ') continue;
+    const a = title.slice(0, i).trimEnd();
+    const b = title.slice(i + 1).trimStart();
+    if (!a || !b || a.endsWith('·') || b.startsWith('·')) continue; // keep "STROLLANE · NYC" together
+    const longest = Math.max(a.length, b.length);
+    const score = a.endsWith(':') && longest <= max ? -1 : longest;
+    if (!best || score < best.score) best = { score, lines: [a, b] };
+  }
+  return best ? best.lines : [title];
+}
+
 /**
  * Fixed geometry for the SVG, in viewBox units.
  * `variant` is 'page' (the normal, near-square view) or 'present' (a wide
  * layout that fits a 16:9 projector screen below the presentation strip).
+ * `wrap` (page only) makes room for pills whose title runs onto two lines.
  */
-export function geometry(studentCount, modeCounts, variant = 'page') {
+export function geometry(studentCount, modeCounts, variant = 'page', { wrap = false } = {}) {
   if (variant === 'present') {
     const top = 110;
     const bodyHeight = 640;
@@ -76,10 +102,11 @@ export function geometry(studentCount, modeCounts, variant = 'page') {
       totalHeight: top + bodyHeight + 50,
       rowH: bodyHeight / Math.max(1, studentCount),
       design: { x: 30, w: 340 },
-      students: { x: 640, w: 280 },
+      students: { x: 600, w: 360 },
       computation: { x: 1190, w: 340 },
       modePillH: 54,
       studentPillH: 23,
+      studentWrapPillH: null, // titles never wrap in presentation mode
       // text placement inside pills and around columns
       titleY: 40,
       endY: 82,
@@ -93,6 +120,11 @@ export function geometry(studentCount, modeCounts, variant = 'page') {
       modeBarW: 260,
       modeCountY: 46,
       studentLabelY: 17,
+      // labels that don't fit shrink to these sizes (15px and 11px on a
+      // 1280x720 screen, about 0.785px per unit), then are cut with an ellipsis
+      modeLabelMin: 19.2,
+      studentLabelMin: 14.1,
+      studentPad: 12, // clears the rounded pill ends
       // presentation pills show the project title only
       studentTitleY: null,
       studentNameY: null,
@@ -100,7 +132,7 @@ export function geometry(studentCount, modeCounts, variant = 'page') {
   }
   const width = 1000;
   const top = 96;
-  const rowH = 40;
+  const rowH = wrap ? 50 : 40;
   const minModeStep = 60;
   const height = Math.max(studentCount * rowH, Math.max(...modeCounts) * minModeStep);
   return {
@@ -129,8 +161,15 @@ export function geometry(studentCount, modeCounts, variant = 'page') {
     // two-line pill: project title, then the student's name; a pill with
     // one line centres it at studentLabelY
     studentLabelY: 21.5,
+    modeLabelMin: 11.5,
+    studentLabelMin: 10.5,
+    studentPad: 14,
     studentTitleY: 15,
     studentNameY: 28,
+    // taller pill for a title on two lines, then the name
+    studentWrapPillH: 46,
+    studentWrapTitleY: [15, 28],
+    studentWrapNameY: 40,
   };
 }
 
@@ -159,10 +198,13 @@ export function barSegments(total, primary, busiest, trackW) {
 }
 
 /**
- * Where to put the brief card, in screen pixels. It is centred under the pill
- * (or above it when there is no room below), kept inside the corridor between
- * the two mode columns and inside `bounds`, so it never covers a mode pill.
- * Rects are {left, right, top, bottom}. Returns {x, y}.
+ * Where to put the brief card, in screen pixels. It is centred under the pill,
+ * or above it when there is no room below, and kept inside the corridor
+ * between the two mode columns, so it never covers a mode pill. It never
+ * covers its own pill either: when the card fits neither below nor above
+ * inside `bounds`, it goes on the side with more room and runs past the
+ * bounds, and `fits` is false so the caller can try a smaller card.
+ * Rects are {left, right, top, bottom}. Returns {x, y, fits}.
  */
 export function cardPosition({ pill, corridor, bounds, width, height, gap = 8, edge = 8 }) {
   const minX = Math.max(corridor.left, bounds.left) + edge;
@@ -172,8 +214,11 @@ export function cardPosition({ pill, corridor, bounds, width, height, gap = 8, e
 
   const minY = bounds.top + edge;
   const maxY = bounds.bottom - edge - height;
-  let y = pill.bottom + gap;
-  if (y > maxY) y = pill.top - gap - height;
-  y = Math.max(minY, Math.min(y, maxY));
-  return { x, y };
+  const below = pill.bottom + gap; // card top when below the pill
+  const above = pill.top - gap - height; // card top when above the pill
+  if (below <= maxY) return { x, y: Math.max(minY, below), fits: true };
+  if (above >= minY) return { x, y: Math.min(maxY, above), fits: true };
+  const roomBelow = bounds.bottom - edge - below;
+  const roomAbove = pill.top - gap - minY;
+  return { x, y: roomBelow >= roomAbove ? below : above, fits: false };
 }

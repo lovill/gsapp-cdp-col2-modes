@@ -4,28 +4,29 @@
 /** Modes of design, ordered from resolving to questioning. */
 export const DESIGN_MODES = [
   'Problem-solving',
-  'Enabling',
+  'Infrastructural / tool-making',
   'Informational / educational',
   'Investigative / evidentiary',
   'Participatory',
   'Experiential / poetic',
   'Advocacy / activist',
-  'Speculation',
+  'Speculative',
   'Critique',
 ];
 
 /** Modes of computation, ordered from direct to ambient. */
 export const COMPUTATION_MODES = [
-  'Analog',
-  'Tool-making',
-  'Fabricating',
-  'Mapping',
-  'Simulating',
-  'Generating',
-  'Automating',
-  'Archiving',
-  'Networking',
-  'Sensing',
+  'Low-tech / analog computation',
+  'Tool-making / automating',
+  'Fabricating / materialising',
+  'Mapping / analysing',
+  'Data analysis',
+  'Data visualization',
+  'Simulating / world-building',
+  'Generating / predicting',
+  'Archiving / recording',
+  'Networking / platforming',
+  'Sensing / capturing',
 ];
 
 export const SIDES = ['design', 'computation'];

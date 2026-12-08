@@ -3,6 +3,8 @@
 // they can be tested with `node --test`.
 
 export const DWELL_MS = 5_000;
+/** After the last student, the cycle rests on the full map this long before starting again. */
+export const REST_MS = 10_000;
 
 const FORM_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
 
@@ -48,10 +50,13 @@ export function cycleCaption(student) {
   return student.title ? `${student.title} · ${student.name}` : student.name;
 }
 
-/** Dwell per student, shortened for rehearsing with ?dwell=1 (seconds). */
+/**
+ * Dwell per student and the rest on the full map after each full cycle.
+ * ?dwell=1 (seconds) shortens both for rehearsing; the rest is twice the dwell.
+ */
 export function timings(search) {
   const v = Number(new URLSearchParams(search).get('dwell'));
-  return { dwell: v > 0 ? v * 1000 : DWELL_MS };
+  return v > 0 ? { dwell: v * 1000, rest: v * 2000 } : { dwell: DWELL_MS, rest: REST_MS };
 }
 
 // ---- DOM wiring ----------------------------------------------------------------
@@ -71,7 +76,7 @@ export function setupPresentation({ mount, view, studentsById }) {
   const keyLine = document.getElementById('present-key');
   const lightsBtn = document.getElementById('lights-toggle');
   const cycleBtn = document.getElementById('cycle-toggle');
-  const { dwell } = timings(location.search);
+  const { dwell, rest } = timings(location.search);
   const chart = document.getElementById('chart');
 
   let present = false;
@@ -99,6 +104,14 @@ export function setupPresentation({ mount, view, studentsById }) {
     const order = view().studentOrder();
     const i = nextCycleIndex(currentId ? order.indexOf(currentId) : -1, order.length);
     if (i < 0) return;
+    if (currentId && i === 0) {
+      // full cycle done: rest on the whole map (every pill and thread), then start again
+      currentId = null;
+      view().highlightStudent(null);
+      clearCaption();
+      dwellTimer = setTimeout(step, rest);
+      return;
+    }
     currentId = order[i];
     showCurrent();
     dwellTimer = setTimeout(step, dwell);

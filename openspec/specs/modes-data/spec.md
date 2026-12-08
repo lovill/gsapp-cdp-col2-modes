@@ -7,14 +7,14 @@ Defines how the student modes dataset is read, which mode names are valid, and h
 ## Requirements
 
 ### Requirement: Dataset is loaded from the repository CSV at runtime
-The system SHALL read student data from `data/students.csv` each time the page loads, so edits to the file appear on the next load without changing code.
+The system SHALL read student data from `data/design-comp-modes-data-normalized.csv` each time the page loads, so edits to the file appear on the next load without changing code.
 
 #### Scenario: Edited CSV is reflected on reload
-- **WHEN** a student's mode in `data/students.csv` is changed and the published page is reloaded
+- **WHEN** a student's mode in `data/design-comp-modes-data-normalized.csv` is changed and the published page is reloaded
 - **THEN** the visualization shows the student's updated mode
 
 #### Scenario: CSV cannot be fetched
-- **WHEN** the page loads and `data/students.csv` cannot be retrieved
+- **WHEN** the page loads and `data/design-comp-modes-data-normalized.csv` cannot be retrieved
 - **THEN** the page shows an error message stating that the data could not be loaded, instead of an empty diagram
 
 ### Requirement: CSV column format
@@ -45,15 +45,15 @@ The dataset SHALL have one row per student with the columns `student`, `project 
 - **THEN** every student loads with an empty title and brief, and no data warning is shown for the missing columns
 
 ### Requirement: Canonical ordered mode lists
-The system SHALL use fixed, ordered lists of modes taken from the workshop: nine modes of design ordered from resolving to questioning, and ten modes of computation ordered from direct to ambient. Every mode in the lists SHALL appear in the visualization even if no student uses it.
+The system SHALL use fixed, ordered lists of modes taken from the workshop: nine modes of design ordered from resolving to questioning, and eleven modes of computation ordered from direct to ambient. Every mode in the lists SHALL appear in the visualization even if no student uses it.
 
 #### Scenario: Design mode order
 - **WHEN** the design modes are listed
-- **THEN** they are, from resolving to questioning: Problem-solving, Enabling, Informational / educational, Investigative / evidentiary, Participatory, Experiential / poetic, Advocacy / activist, Speculation, Critique
+- **THEN** they are, from resolving to questioning: Problem-solving, Infrastructural / tool-making, Informational / educational, Investigative / evidentiary, Participatory, Experiential / poetic, Advocacy / activist, Speculative, Critique
 
 #### Scenario: Computation mode order
 - **WHEN** the computation modes are listed
-- **THEN** they are, from direct to ambient: Analog, Tool-making, Fabricating, Mapping, Simulating, Generating, Automating, Archiving, Networking, Sensing
+- **THEN** they are, from direct to ambient: Low-tech / analog computation, Tool-making / automating, Fabricating / materialising, Mapping / analysing, Data analysis, Data visualization, Simulating / world-building, Generating / predicting, Archiving / recording, Networking / platforming, Sensing / capturing
 
 #### Scenario: Unused mode
 - **WHEN** no student lists a given mode at any rank
@@ -82,6 +82,6 @@ The system SHALL show a visible warning listing every unrecognised mode name, wi
 If a student lists the same mode more than once on one side, the system SHALL keep only its highest-ranked occurrence and report the duplicate in the data warning.
 
 #### Scenario: Same mode at rank 1 and rank 3
-- **WHEN** a student lists Enabling as both `design mode 1` and `design mode 3`
-- **THEN** the student has a single rank-1 connection to Enabling
+- **WHEN** a student lists Infrastructural / tool-making as both `design mode 1` and `design mode 3`
+- **THEN** the student has a single rank-1 connection to Infrastructural / tool-making
 - **AND** the data warning mentions the duplicate

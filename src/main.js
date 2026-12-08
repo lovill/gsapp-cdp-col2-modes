@@ -1,10 +1,10 @@
 import * as d3 from 'https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm';
 import { normalize } from './data.js';
 import { createView } from './render.js';
-import { geometry } from './layout.js';
+import { geometry, wrapTitle } from './layout.js';
 import { setupPresentation } from './present.js';
 
-const DATA_URL = 'data/students.csv';
+const DATA_URL = 'data/design-comp-modes-data-normalized.csv';
 const WARNING_INLINE_LIMIT = 5;
 
 const chart = document.getElementById('chart');
@@ -90,6 +90,7 @@ async function main() {
   showWarnings(data.warnings);
   const state = { sort: 'design', designSort: 'gradient', computationSort: 'gradient', maxRank: 3 };
   const modeCounts = [data.designModes.length, data.computationModes.length];
+  const wrap = data.students.some((s) => wrapTitle(s.title).length > 1);
   let view = null;
 
   const presentation = setupPresentation({
@@ -98,7 +99,7 @@ async function main() {
     mount(present) {
       view?.destroy();
       view = createView(d3, chart, data, tooltip, {
-        geometry: geometry(data.students.length, modeCounts, present ? 'present' : 'page'),
+        geometry: geometry(data.students.length, modeCounts, present ? 'present' : 'page', { wrap }),
         sort: state.sort,
         designSort: state.designSort,
         computationSort: state.computationSort,

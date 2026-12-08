@@ -23,41 +23,42 @@ For projecting the map to a room, click **Present** (top right of the controls) 
 | `A` | Start or stop the auto-cycle |
 | `Esc` | Leave presentation mode |
 
-- **Auto-cycle:** press **Start auto-cycle** (or `A`) and each student is highlighted in turn for 5 seconds, starting with the first in the current order, with their project title and name written in the line under the title and their brief in a card beside them. It keeps going while you move the mouse or change the sort or filter, and never starts on its own. Press **Stop auto-cycle** (or `A`) to stop it, or click the chart to stop it and pin what you clicked.
+- **Auto-cycle:** press **Start auto-cycle** (or `A`) and each student is highlighted in turn for 5 seconds, starting with the first in the current order: their pill turns bold and grows a little, and their brief appears in a card beside it. After the last student it rests for 10 seconds on the full map, with every pill and thread showing, then starts again from the top. It keeps going while you move the mouse or change the sort or filter, and never starts on its own. Press **Stop auto-cycle** (or `A`) to stop it, or click the chart to stop it and pin what you clicked.
 - **Lights down** switches to the dark palette for a darkened room.
 - **Full screen:** use the browser's own full screen (F11, or Ctrl+Cmd+F on macOS). Escape then leaves full screen first, and a second Escape leaves presentation mode.
 - The layout is designed for a 16:9 screen of at least 1280 × 720. Other shapes still show everything, but smaller.
-- **Rehearsing:** `index.html?dwell=1#present` makes the auto-cycle move every second.
+- **Rehearsing:** `index.html?dwell=1#present` makes the auto-cycle move every second, with a 2-second rest after each full cycle.
 
 ## Editing the data
 
-All content comes from [`data/students.csv`](data/students.csv), which is read each time the page loads. Edit it (on GitHub or locally) and reload.
+All content comes from [`data/design-comp-modes-data-normalized.csv`](data/design-comp-modes-data-normalized.csv), which is read each time the page loads. Edit it (on GitHub or locally) and reload.
 
 ```csv
 student,project title,project brief,design mode 1,design mode 2,design mode 3,computation mode 1,computation mode 2,computation mode 3
-student 1,Impossible Gardens,A toolkit of analog and simulated planting schemes that help residents grow food on rooftops deemed structurally unfit.,Enabling,Informational / educational,Problem-solving,Analog,Generating,Simulating
-student 2,Commons Cartography,A neighborhood mapping workshop where residents chart the shared spaces they use but nobody officially owns.,Participatory,,,Mapping,,
+Waner Li,Grow in the Glow,A city-building game that explores how buildings share light resources and questions endless growth.,Participatory,Critique,Speculative,Simulating / world-building,,
+Ci Song,Memory Space,"Memory Space explores how we revisit places when one photograph cannot tell the whole story.",Experiential / poetic,,,Simulating / world-building,,
 ```
 
 - One row per student. `student` is the student's name, shown as is.
-- `project title` is the main label on the student's pill, with the name under it (presentation mode shows the title only). Keep titles to about 28 characters so they fit the pill. If it's empty, the pill shows the name.
-- `project brief` is one sentence, shown in a card next to the pill when the student is hovered, focused, tapped or auto-cycled. If it's empty, no card appears.
+- `project title` is the main label on the student's pill, with the name under it (presentation mode shows the title only). Titles over 28 characters wrap onto two lines in a taller pill (breaking after a colon where possible); presentation mode keeps one line. Any label still too wide for its pill is set a little smaller, and if that isn't enough it is cut with “…” and the full title is shown in the brief card. If it's empty, the pill shows the name.
+- `project brief` is one sentence, shown in a card next to the pill when the student is hovered, focused, tapped or auto-cycled. If it's empty, no card appears. A brief too long to fit above or below the pill is set smaller in a wider card, so the card never covers the pill.
 - If a cell contains a comma, wrap the whole cell in double quotes, for example `"Maps, stories and sensors for one block."`. A double quote inside a quoted cell is written twice (`""`).
 - `mode 1` is the primary mode, then 2 and 3. Leave unused cells empty.
 - Mode names must match one of these exactly (case-sensitive; surrounding spaces are ignored):
 
 | Modes of design (resolving → questioning) | Modes of computation (direct → ambient) |
 | --- | --- |
-| Problem-solving | Analog |
-| Enabling | Tool-making |
-| Informational / educational | Fabricating |
-| Investigative / evidentiary | Mapping |
-| Participatory | Simulating |
-| Experiential / poetic | Generating |
-| Advocacy / activist | Automating |
-| Speculation | Archiving |
-| Critique | Networking |
-| | Sensing |
+| Problem-solving | Low-tech / analog computation |
+| Infrastructural / tool-making | Tool-making / automating |
+| Informational / educational | Fabricating / materialising |
+| Investigative / evidentiary | Mapping / analysing |
+| Participatory | Data analysis |
+| Experiential / poetic | Data visualization |
+| Advocacy / activist | Simulating / world-building |
+| Speculative | Generating / predicting |
+| Critique | Archiving / recording |
+| | Networking / platforming |
+| | Sensing / capturing |
 
 If a name doesn't match, or a mode is repeated on the same side, the page shows a yellow warning naming the student, column and value, and skips that cell. The rest still draws.
 
@@ -97,6 +98,6 @@ src/layout.js       sort order and geometry (pure, tested)
 src/render.js       SVG drawing, transitions, highlighting
 src/present.js      presentation mode: #present, shortcuts, lights, auto-cycle
 src/style.css
-data/students.csv   the dataset
+data/design-comp-modes-data-normalized.csv   the dataset (normalised from design-comp-modes-data.csv)
 tests/              node --test suites
 ```
