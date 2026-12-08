@@ -1,11 +1,12 @@
 // SVG rendering, transitions and highlighting for the connected view.
-import { barSegments, cardPosition, geometry, sortStudents, spreadY, threadPath, visualIndex } from './layout.js';
+import { barSegments, cardPosition, geometry, orderModes, sortStudents, spreadY, threadPath } from './layout.js';
 
 // Page widths; presentation mode overrides them in CSS. Rank 3 is also dashed.
 const RANK_WIDTH = { 1: 4.5, 2: 2, 3: 1 };
 const SORT_MS = 600;
 const FILTER_MS = 200;
 const SIDE_NAME = { design: 'mode of design', computation: 'mode of computation' };
+const SIDES = ['design', 'computation'];
 
 /** "Shadow Zoning, student 7. <brief> Design: … Computation: …" (empty parts left out). */
 function studentAriaLabel(s) {
@@ -31,10 +32,12 @@ function ms(duration) {
  * @param {object} [options]
  * @param {object} [options.geometry]  from layout.geometry(); defaults to the page layout
  * @param {'design'|'computation'} [options.sort]
+ * @param {'gradient'|'connections'} [options.designSort]       order of the design column
+ * @param {'gradient'|'connections'} [options.computationSort]  order of the computation column
  * @param {number} [options.maxRank]
  * @param {(pinned: boolean) => void} [options.onPinChange]
  * @param {HTMLElement} [options.card]  element that shows a highlighted student's project brief
- * @returns {{ setSort, setRankFilter, highlightStudent, studentOrder, isPinned, unpin, state, destroy }}
+ * @returns {{ setSort, setModeSort, setRankFilter, highlightStudent, studentOrder, isPinned, unpin, state, destroy }}
  */
 export function createView(d3, container, data, tooltip, options = {}) {
   const { designModes, computationModes, students, links } = data;
@@ -43,27 +46,51 @@ export function createView(d3, container, data, tooltip, options = {}) {
   const g = options.geometry ?? geometry(students.length, [designModes.length, computationModes.length]);
   const card = options.card ?? null;
 
-  const state = { sort: options.sort ?? 'design', maxRank: options.maxRank ?? 3, pinned: null };
+  const state = {
+    sort: options.sort ?? 'design',
+    designSort: options.designSort ?? 'gradient',
+    computationSort: options.computationSort ?? 'gradient',
+    maxRank: options.maxRank ?? 3,
+    pinned: null,
+  };
 
   // ---- positions -----------------------------------------------------------
-  const modeY = new Map(
-    allModes.map((m) => {
-      const n = modesBySide[m.side].length;
-      return [m.id, spreadY(visualIndex(m, n), n, g)];
-    }),
-  );
-  let studentY = orderStudents(state.sort);
-
-  function orderStudents(side) {
-    const ordered = sortStudents(students, side, modesBySide[side].length);
-    return new Map(ordered.map((s, i) => [s.id, spreadY(i, ordered.length, g)]));
+  // Each mode column is in gradient order or sorted by connections under the
+  // filter; the student sort follows its column's current order.
+  function modeCount(m) {
+    let total = 0;
+    let primary = 0;
+    for (const l of links) {
+      if (l.mode.id !== m.id || l.rank > state.maxRank) continue;
+      total += 1;
+      if (l.rank === 1) primary += 1;
+    }
+    return { total, primary };
   }
 
-  function linkPath(l, sy) {
-    if (l.side === 'design') {
-      return threadPath(g.design.x + g.design.w, modeY.get(l.mode.id), g.students.x, sy);
+  let modeIndex; // mode id -> top-to-bottom index in its column
+  let modeY;
+  let studentY;
+  function computePositions() {
+    modeIndex = new Map();
+    modeY = new Map();
+    for (const side of SIDES) {
+      const modes = modesBySide[side];
+      orderModes(modes, modes.length, state[`${side}Sort`], modeCount).forEach((m, i) => {
+        modeIndex.set(m.id, i);
+        modeY.set(m.id, spreadY(i, modes.length, g));
+      });
     }
-    return threadPath(g.students.x + g.students.w, sy, g.computation.x, modeY.get(l.mode.id));
+    const ordered = sortStudents(students, state.sort, (m) => modeIndex.get(m.id));
+    studentY = new Map(ordered.map((s, i) => [s.id, spreadY(i, ordered.length, g)]));
+  }
+  computePositions();
+
+  function linkPath(l, sy, my = modeY.get(l.mode.id)) {
+    if (l.side === 'design') {
+      return threadPath(g.design.x + g.design.w, my, g.students.x, sy);
+    }
+    return threadPath(g.students.x + g.students.w, sy, g.computation.x, my);
   }
 
   // ---- svg skeleton --------------------------------------------------------
@@ -77,18 +104,32 @@ export function createView(d3, container, data, tooltip, options = {}) {
 
   const bottom = g.top + g.bodyHeight;
   const headers = [
-    { x: g.design.x + g.design.w / 2, title: 'Modes of design', topEnd: 'questioning', bottomEnd: 'resolving' },
+    { side: 'design', x: g.design.x + g.design.w / 2, title: 'Modes of design', topEnd: 'questioning', bottomEnd: 'resolving' },
     { x: g.students.x + g.students.w / 2, title: 'Projects' },
-    { x: g.computation.x + g.computation.w / 2, title: 'Modes of computation', topEnd: 'direct', bottomEnd: 'ambient' },
+    { side: 'computation', x: g.computation.x + g.computation.w / 2, title: 'Modes of computation', topEnd: 'direct', bottomEnd: 'ambient' },
   ];
   const head = svg.append('g').attr('class', 'headers');
+  const endLabels = {}; // side -> { top, bottom, topEnd, bottomEnd }
   for (const h of headers) {
     head.append('text').attr('class', 'col-title').attr('x', h.x).attr('y', g.titleY).text(h.title);
     if (h.topEnd) {
-      head.append('text').attr('class', 'col-end').attr('x', h.x).attr('y', g.endY).text(`↑ ${h.topEnd}`);
-      head.append('text').attr('class', 'col-end').attr('x', h.x).attr('y', bottom + g.endBelow).text(`↓ ${h.bottomEnd}`);
+      endLabels[h.side] = {
+        top: head.append('text').attr('class', 'col-end').attr('x', h.x).attr('y', g.endY),
+        bottom: head.append('text').attr('class', 'col-end').attr('x', h.x).attr('y', bottom + g.endBelow),
+        topEnd: h.topEnd,
+        bottomEnd: h.bottomEnd,
+      };
     }
   }
+  function updateEndLabels() {
+    for (const side of SIDES) {
+      const e = endLabels[side];
+      const byCount = state[`${side}Sort`] === 'connections';
+      e.top.text(`↑ ${byCount ? 'most connected' : e.topEnd}`);
+      e.bottom.text(`↓ ${byCount ? 'fewest' : e.bottomEnd}`);
+    }
+  }
+  updateEndLabels();
 
   const linkLayer = svg.append('g').attr('class', 'links');
   const modeLayer = svg.append('g').attr('class', 'modes');
@@ -108,21 +149,25 @@ export function createView(d3, container, data, tooltip, options = {}) {
   linkSel.selectAll('path').attr('d', (l) => linkPath(l, studentY.get(l.student.id)));
 
   // ---- mode pills ----------------------------------------------------------
+  function modeTransform(m) {
+    return `translate(${g[m.side].x},${modeY.get(m.id) - g.modePillH / 2})`;
+  }
+  // tab order: design column top to bottom, then computation
+  function modeTabOrder(a, b) {
+    return a.side.localeCompare(b.side) || modeY.get(a.id) - modeY.get(b.id);
+  }
   const pad = g.modePad; // clears the fully rounded pill ends
 
   const modeSel = modeLayer
     .selectAll('g.mode')
     .data(
-      [...allModes].sort((a, b) => a.side.localeCompare(b.side) || modeY.get(a.id) - modeY.get(b.id)),
+      [...allModes].sort(modeTabOrder),
       (m) => m.id,
     )
     .join('g')
     .attr('class', (m) => `mode node side-${m.side}`)
     .attr('tabindex', 0)
-    .attr('transform', (m) => {
-      const col = g[m.side];
-      return `translate(${col.x},${modeY.get(m.id) - g.modePillH / 2})`;
-    });
+    .attr('transform', modeTransform);
   modeSel.append('rect').attr('class', 'pill').attr('width', g.design.w).attr('height', g.modePillH).attr('rx', g.modePillH / 2);
   modeSel.append('text').attr('class', 'mode-label').attr('x', pad).attr('y', g.modeLabelY).text((m) => m.label);
   modeSel.append('title');
@@ -141,13 +186,16 @@ export function createView(d3, container, data, tooltip, options = {}) {
   modeSel.append('text').attr('class', 'mode-count').attr('x', g.design.w - pad).attr('y', g.modeCountY);
 
   // ---- student pills -------------------------------------------------------
+  function studentTransform(s) {
+    return `translate(${g.students.x},${studentY.get(s.id) - g.studentPillH / 2})`;
+  }
   const studentSel = studentLayer
     .selectAll('g.student')
     .data(students, (s) => s.id)
     .join('g')
     .attr('class', 'student node')
     .attr('tabindex', 0)
-    .attr('transform', (s) => `translate(${g.students.x},${studentY.get(s.id) - g.studentPillH / 2})`)
+    .attr('transform', studentTransform)
     .attr('aria-label', studentAriaLabel);
   studentSel.append('rect').attr('class', 'pill').attr('width', g.students.w).attr('height', g.studentPillH).attr('rx', g.studentPillH / 2);
   // Page pills: project title over the student's name. Presentation pills
@@ -407,6 +455,29 @@ export function createView(d3, container, data, tooltip, options = {}) {
     hideTooltip();
   }
 
+  // ---- reorder -------------------------------------------------------------
+  // Recompute every position and move modes, students and both ends of every
+  // thread on one transition, so a thread never kinks mid-move.
+  function relayout() {
+    const fromMode = modeY;
+    const fromStudent = studentY;
+    computePositions();
+    const t = d3.transition().duration(ms(SORT_MS)).ease(d3.easeCubicInOut);
+    modeSel.transition(t).attr('transform', modeTransform);
+    studentSel.transition(t).attr('transform', studentTransform);
+    linkSel
+      .selectAll('path')
+      .transition(t)
+      .attrTween('d', (l) => {
+        const sy = d3.interpolateNumber(fromStudent.get(l.student.id), studentY.get(l.student.id));
+        const my = d3.interpolateNumber(fromMode.get(l.mode.id), modeY.get(l.mode.id));
+        return (k) => linkPath(l, sy(k), my(k));
+      });
+    modeSel.sort(modeTabOrder);
+    studentSel.sort((a, b) => studentY.get(a.id) - studentY.get(b.id));
+    updateEndLabels();
+  }
+
   // ---- initial render ------------------------------------------------------
   updateAdjacency();
   updateCounts();
@@ -418,21 +489,15 @@ export function createView(d3, container, data, tooltip, options = {}) {
       if (side === state.sort) return;
       state.sort = side;
       resetHighlight();
-      const from = studentY;
-      const to = orderStudents(side);
-      studentY = to;
-      const t = d3.transition().duration(ms(SORT_MS)).ease(d3.easeCubicInOut);
-      studentSel
-        .transition(t)
-        .attr('transform', (s) => `translate(${g.students.x},${to.get(s.id) - g.studentPillH / 2})`);
-      linkSel
-        .selectAll('path')
-        .transition(t)
-        .attrTween('d', (l) => {
-          const y = d3.interpolateNumber(from.get(l.student.id), to.get(l.student.id));
-          return (k) => linkPath(l, y(k));
-        });
-      studentSel.sort((a, b) => to.get(a.id) - to.get(b.id));
+      relayout();
+    },
+    /** Order one mode column: 'gradient' or 'connections'. */
+    setModeSort(side, value) {
+      const key = `${side}Sort`;
+      if (!(key in state) || state[key] === value) return;
+      state[key] = value;
+      resetHighlight();
+      relayout();
     },
     setRankFilter(maxRank) {
       if (maxRank === state.maxRank) return;
@@ -441,6 +506,8 @@ export function createView(d3, container, data, tooltip, options = {}) {
       updateAdjacency();
       updateCounts(true);
       updateLinkVisibility(true);
+      // a column sorted by connections follows the new counts
+      if (SIDES.some((side) => state[`${side}Sort`] === 'connections')) relayout();
     },
     /** Highlight one student as hovering it would; null clears. Ignored while a highlight is pinned. */
     highlightStudent(id) {
@@ -462,7 +529,12 @@ export function createView(d3, container, data, tooltip, options = {}) {
       if (state.pinned) resetHighlight();
     },
     get state() {
-      return { sort: state.sort, maxRank: state.maxRank };
+      return {
+        sort: state.sort,
+        designSort: state.designSort,
+        computationSort: state.computationSort,
+        maxRank: state.maxRank,
+      };
     },
     /** Remove the SVG (and with it every listener bound to its elements) and hide the tooltip. */
     destroy() {

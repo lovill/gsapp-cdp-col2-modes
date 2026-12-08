@@ -25,6 +25,20 @@
       </div>
     </div>
     <div class="control">
+      <span class="control-label" id="design-sort-label">Design modes</span>
+      <div class="segmented" data-control="design-sort" role="group" aria-labelledby="design-sort-label">
+        <button type="button" data-value="gradient" aria-pressed="true">gradient</button>
+        <button type="button" data-value="connections" aria-pressed="false">by connections</button>
+      </div>
+    </div>
+    <div class="control">
+      <span class="control-label" id="computation-sort-label">Computation modes</span>
+      <div class="segmented" data-control="computation-sort" role="group" aria-labelledby="computation-sort-label">
+        <button type="button" data-value="gradient" aria-pressed="true">gradient</button>
+        <button type="button" data-value="connections" aria-pressed="false">by connections</button>
+      </div>
+    </div>
+    <div class="control">
       <span class="control-label" id="rank-label">Show modes</span>
       <div class="segmented" id="rank-filter" data-control="rank" role="group" aria-labelledby="rank-label">
         <button type="button" data-value="1" aria-pressed="false">Primary</button>
@@ -47,22 +61,13 @@
     <div class="present-row">
       <p class="present-title">CDP Col2 FA26: Modes of Design &amp; Computation</p>
       <div class="present-controls">
-        <div class="segmented" data-control="sort" role="group" aria-label="Sort students">
-          <button type="button" data-value="design" aria-pressed="true">by design</button>
-          <button type="button" data-value="computation" aria-pressed="false">by computation</button>
-        </div>
-        <div class="segmented" data-control="rank" role="group" aria-label="Show modes">
-          <button type="button" data-value="1" aria-pressed="false">Primary</button>
-          <button type="button" data-value="2" aria-pressed="false">Top 2</button>
-          <button type="button" data-value="3" aria-pressed="true">All</button>
-        </div>
         <button type="button" class="pill-button" id="lights-toggle" aria-pressed="false">Lights down</button>
         <button type="button" class="pill-button" id="cycle-toggle" aria-pressed="true">Auto-cycle on</button>
         <button type="button" class="pill-button" id="present-exit">Exit</button>
       </div>
     </div>
-    <p class="present-key" id="present-key" aria-live="polite"></p>
   </div>
+  <p class="present-key" id="present-key" aria-live="polite"></p>
   <main id="chart" class="chart"><p class="loading">Loading…</p></main>
   <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
   <div id="brief-card" class="brief-card" aria-hidden="true" hidden></div>

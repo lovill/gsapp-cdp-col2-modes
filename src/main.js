@@ -52,8 +52,7 @@ function showWarnings(warnings) {
   }
 }
 
-// Every segmented group with the same data-control (normal controls and the
-// presentation strip) shows the same selection.
+// Every segmented group with the same data-control shows the same selection.
 function bindControl(control, onChange) {
   const groups = document.querySelectorAll(`[data-control="${control}"]`);
   for (const group of groups) {
@@ -89,7 +88,7 @@ async function main() {
   const data = normalize(rows);
   chart.innerHTML = '';
   showWarnings(data.warnings);
-  const state = { sort: 'design', maxRank: 3 };
+  const state = { sort: 'design', designSort: 'gradient', computationSort: 'gradient', maxRank: 3 };
   const modeCounts = [data.designModes.length, data.computationModes.length];
   let view = null;
 
@@ -101,6 +100,8 @@ async function main() {
       view = createView(d3, chart, data, tooltip, {
         geometry: geometry(data.students.length, modeCounts, present ? 'present' : 'page'),
         sort: state.sort,
+        designSort: state.designSort,
+        computationSort: state.computationSort,
         maxRank: state.maxRank,
         card: briefCard,
         onPinChange: (pinned) => presentation.onPinChange(pinned),
@@ -112,6 +113,13 @@ async function main() {
     state.sort = value;
     view.setSort(value);
   });
+  for (const side of ['design', 'computation']) {
+    bindControl(`${side}-sort`, (value) => {
+      state[`${side}Sort`] = value;
+      view.setModeSort(side, value);
+    });
+    showSelected(`${side}-sort`, state[`${side}Sort`]);
+  }
   bindControl('rank', (value) => {
     state.maxRank = Number(value);
     view.setRankFilter(state.maxRank);

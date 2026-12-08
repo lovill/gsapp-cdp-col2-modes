@@ -13,12 +13,28 @@ export function visualIndex(mode, total) {
 }
 
 /**
- * Order students by their rank-1 mode on `side` (following the column's
- * top-to-bottom order), then by the rank-weighted mean position of all
- * their modes on that side, then by label. Students with no mode on that
- * side go last.
+ * Top-to-bottom order of one mode column. 'gradient' follows the column's
+ * gradient (visualIndex); 'connections' puts the mode with the most students
+ * under the current filter first, then more primary students, then gradient.
+ * `counts(mode)` returns { total, primary }.
  */
-export function sortStudents(students, side, total) {
+export function orderModes(modes, total, mode, counts) {
+  const grad = (m) => visualIndex(m, total);
+  if (mode !== 'connections') return [...modes].sort((a, b) => grad(a) - grad(b));
+  const c = new Map(modes.map((m) => [m, counts(m)]));
+  return [...modes].sort(
+    (a, b) =>
+      c.get(b).total - c.get(a).total || c.get(b).primary - c.get(a).primary || grad(a) - grad(b),
+  );
+}
+
+/**
+ * Order students by their rank-1 mode on `side` (following the column's
+ * current top-to-bottom order, given by `position(mode)`), then by the
+ * rank-weighted mean position of all their modes on that side, then by
+ * label. Students with no mode on that side go last.
+ */
+export function sortStudents(students, side, position) {
   const key = (s) => {
     const entries = s[side];
     if (!entries.length) return [Infinity, Infinity];
@@ -27,10 +43,10 @@ export function sortStudents(students, side, total) {
     let weight = 0;
     for (const e of entries) {
       const w = RANK_WEIGHT[e.rank] ?? 1;
-      sum += w * visualIndex(e.mode, total);
+      sum += w * position(e.mode);
       weight += w;
     }
-    return [visualIndex(primary.mode, total), sum / weight];
+    return [position(primary.mode), sum / weight];
   };
   const keys = new Map(students.map((s) => [s, key(s)]));
   const collator = new Intl.Collator(undefined, { numeric: true });

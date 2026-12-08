@@ -3,6 +3,7 @@
 An interactive class map for CDP Colloquium 2 (Positioning workshop). Each student's project is drawn in the middle column and connected to up to three ranked **modes of design** (left) and **modes of computation** (right). Thread weight shows rank, and third choices are dashed.
 
 - **Sort students** by design or by computation. Students are grouped by their primary mode, and within a group they lean toward where their other modes sit.
+- **Design modes** and **Computation modes**: put each mode column in its gradient order or sort it *by connections*, most-used mode at the top, following the Primary / Top 2 / All filter. The column's end labels then read most connected / fewest, and sorting students by that side follows the new order.
 - **Show modes**: Primary / Top 2 / All filters threads and counts by rank.
 - **Hover, tap or tab** to a student, mode or thread to highlight its connections. Hovering a mode also lights up the modes its students use on the other side.
 - **Click or tap** a mode, student or thread to hold its highlight. While it's held, hover (or tab to) the lit students to read their names and briefs. Click it again, click empty space or press **Escape** to release it.

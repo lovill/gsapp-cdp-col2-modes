@@ -177,9 +177,8 @@ export function setupPresentation({ mount, view, studentsById }) {
   cycleBtn.addEventListener('click', () => setCycle(!cycleOn));
 
   // ---- shortcuts ---------------------------------------------------------------
-  const strip = document.getElementById('present-strip');
   const press = (control, value) =>
-    strip.querySelector(`[data-control="${control}"] button[data-value="${value}"]`)?.click();
+    document.querySelector(`[data-control="${control}"] button[data-value="${value}"]`)?.click();
 
   document.addEventListener('keydown', (e) => {
     if (!present) return;

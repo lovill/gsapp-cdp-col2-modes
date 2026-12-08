@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { normalize } from '../src/data.js';
-import { sortStudents, visualIndex } from '../src/layout.js';
+import { orderModes, sortStudents, visualIndex } from '../src/layout.js';
+
+const grad = (total) => (m) => visualIndex(m, total);
 
 const row = (student, d = [], c = []) => ({
   student,
@@ -31,7 +33,7 @@ test('sort by design groups students by rank-1 design mode in column order', () 
     row('b', ['Critique'], ['Analog']),
     row('c', ['Participatory'], ['Mapping']),
   ]);
-  assert.deepEqual(labels(sortStudents(students, 'design', 9)), ['b', 'c', 'a']);
+  assert.deepEqual(labels(sortStudents(students, 'design', grad(9))), ['b', 'c', 'a']);
 });
 
 test('sort by computation groups students by rank-1 computation mode in column order', () => {
@@ -40,7 +42,7 @@ test('sort by computation groups students by rank-1 computation mode in column o
     row('b', ['Critique'], ['Analog']),
     row('c', ['Participatory'], ['Mapping']),
   ]);
-  assert.deepEqual(labels(sortStudents(students, 'computation', 10)), ['b', 'c', 'a']);
+  assert.deepEqual(labels(sortStudents(students, 'computation', grad(10))), ['b', 'c', 'a']);
 });
 
 test('tie-break: secondary mode toward questioning sorts higher', () => {
@@ -48,7 +50,7 @@ test('tie-break: secondary mode toward questioning sorts higher', () => {
     row('plain', ['Enabling'], ['Analog']),
     row('leans-critique', ['Enabling', 'Critique'], ['Analog']),
   ]);
-  assert.deepEqual(labels(sortStudents(students, 'design', 9)), ['leans-critique', 'plain']);
+  assert.deepEqual(labels(sortStudents(students, 'design', grad(9))), ['leans-critique', 'plain']);
 });
 
 test('final tie-break is natural label order', () => {
@@ -56,7 +58,7 @@ test('final tie-break is natural label order', () => {
     row('student 10', ['Enabling'], ['Analog']),
     row('student 2', ['Enabling'], ['Analog']),
   ]);
-  assert.deepEqual(labels(sortStudents(students, 'design', 9)), ['student 2', 'student 10']);
+  assert.deepEqual(labels(sortStudents(students, 'design', grad(9))), ['student 2', 'student 10']);
 });
 
 test('students with no mode on the side sort last', () => {
@@ -64,7 +66,7 @@ test('students with no mode on the side sort last', () => {
     row('none', [], ['Analog']),
     row('pslv', ['Problem-solving'], ['Analog']),
   ]);
-  assert.deepEqual(labels(sortStudents(students, 'design', 9)), ['pslv', 'none']);
+  assert.deepEqual(labels(sortStudents(students, 'design', grad(9))), ['pslv', 'none']);
 });
 
 // ---- geometry ---------------------------------------------------------------
@@ -143,7 +145,7 @@ test('full tie is ordered by project title', () => {
     withTitle('student 24', 'Permit Pilot', ['Enabling'], ['Automating']),
     withTitle('student 5', 'Listening Stoops', ['Enabling'], ['Sensing']),
   ]);
-  assert.deepEqual(labels(sortStudents(students, 'design', 9)), ['Listening Stoops', 'Permit Pilot']);
+  assert.deepEqual(labels(sortStudents(students, 'design', grad(9))), ['Listening Stoops', 'Permit Pilot']);
 });
 
 test('a student without a title is ordered by name among titles', () => {
@@ -152,7 +154,7 @@ test('a student without a title is ordered by name among titles', () => {
     withTitle('Maya', '', ['Enabling'], ['Analog']),
     withTitle('student 2', 'Alley Light', ['Enabling'], ['Analog']),
   ]);
-  assert.deepEqual(labels(sortStudents(students, 'design', 9)), ['Alley Light', 'Maya', 'Zebra Crossings']);
+  assert.deepEqual(labels(sortStudents(students, 'design', grad(9))), ['Alley Light', 'Maya', 'Zebra Crossings']);
 });
 
 // ---- usage bar and card position ----------------------------------------------
@@ -212,4 +214,45 @@ test('card never crosses the corridor edges, for any pill position', () => {
       assert.ok(p.y >= 0 && p.y + 90 <= 900);
     }
   }
+});
+
+// ---- mode column order -------------------------------------------------------
+
+const modesOf = (side, n) => Array.from({ length: n }, (_, i) => ({ id: `${side}-${i}`, side, index: i, label: `${side} ${i}` }));
+
+test('orderModes: gradient follows the column gradient', () => {
+  const design = modesOf('design', 4);
+  assert.deepEqual(orderModes(design, 4, 'gradient', () => ({ total: 0, primary: 0 })).map((m) => m.index), [3, 2, 1, 0]);
+  const comp = modesOf('computation', 3);
+  assert.deepEqual(orderModes(comp, 3, 'gradient', () => ({ total: 0, primary: 0 })).map((m) => m.index), [0, 1, 2]);
+});
+
+test('orderModes: connections puts the busiest mode on top', () => {
+  const comp = modesOf('computation', 4);
+  const totals = [1, 5, 0, 3];
+  const order = orderModes(comp, 4, 'connections', (m) => ({ total: totals[m.index], primary: 0 }));
+  assert.deepEqual(order.map((m) => m.index), [1, 3, 0, 2]);
+});
+
+test('orderModes: ties go to more primary students, then gradient order', () => {
+  const design = modesOf('design', 4); // gradient top-to-bottom: 3, 2, 1, 0
+  const c = [
+    { total: 4, primary: 1 },
+    { total: 4, primary: 2 },
+    { total: 2, primary: 1 },
+    { total: 2, primary: 1 },
+  ];
+  const order = orderModes(design, 4, 'connections', (m) => c[m.index]);
+  assert.deepEqual(order.map((m) => m.index), [1, 0, 3, 2]);
+});
+
+test('sortStudents follows a column sorted by connections', () => {
+  const comp = modesOf('computation', 3);
+  const totals = [1, 2, 5];
+  const order = orderModes(comp, 3, 'connections', (m) => ({ total: totals[m.index], primary: 0 }));
+  const pos = new Map(order.map((m, i) => [m.id, i]));
+  const st = (label, i) => ({ id: label, label, design: [], computation: [{ mode: comp[i], rank: 1 }] });
+  const students = [st('a', 0), st('b', 1), st('c', 2)];
+  const sorted = sortStudents(students, 'computation', (m) => pos.get(m.id));
+  assert.deepEqual(sorted.map((s) => s.label), ['c', 'b', 'a']);
 });

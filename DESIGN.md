@@ -163,9 +163,9 @@ Each data category is a **fill / stroke / ink** triad: a dark fill, a lit stroke
 The title, "CDP Col2 FA26: Modes of Design & Computation", is Inter Tight 700 at 56px, line-height 0.92, -0.03em, Moonlit Mist `#eef2ea`, flush left, balanced over two lines where it wraps. There is no subtitle or lede under it, and no rules or borders. Empty space separates the masthead from the controls.
 
 ### Segmented Toggle
-**Role:** "Sort students by" (Design / Computation) and "Show modes" (Primary / Top 2 / All)
+**Role:** "Sort students by" (Design / Computation), "Design modes" and "Computation modes" (gradient / by connections) and "Show modes" (Primary / Top 2 / All)
 
-Adjacent pill segments sit in a shared capsule with a 100px radius and a 4px internal gap, on an Understory `#26362a` track. The active segment is filled Moonlit Mist `#eef2ea` with Night Ground text. Inactive segments are transparent with Moonlit Mist text and turn Haze on hover. Padding is 5px vertical and 12px horizontal, with labels in Inter 13px at -0.02em. A small Lichen label sits to the left. The keyboard focus ring is a 2px Sunlit Crown `#c3d35e` outline. Selection only swaps light and dark; it never adds a hue.
+Adjacent pill segments sit in a shared capsule with a 100px radius and a 4px internal gap, on an Understory `#26362a` track. The active segment is filled Moonlit Mist `#eef2ea` with Night Ground text. Inactive segments are transparent with Moonlit Mist text and turn Haze on hover. Padding is 5px vertical and 12px horizontal, with labels in Inter 13px at -0.02em. A small Lichen title in Inter 11px sits under the toggle, left-aligned with the first segment's text. The keyboard focus ring is a 2px Sunlit Crown `#c3d35e` outline. Selection only swaps light and dark; it never adds a hue.
 
 ### Pill Button
 **Role:** Single actions, such as **Present** in the normal controls and **Lights down**, **Auto-cycle** and **Exit** in presentation mode
@@ -256,7 +256,7 @@ The only image is the colour-source photograph in `reference/`. It is a design i
 
 ## Layout
 
-The page runs top to bottom in one column. The masthead (the title alone) sits flush left. Next comes a wrapping row of controls and legend. Then the chart fills the full content width with three columns: modes of design on the left, projects in the centre, and modes of computation on the right, headed "Modes of design", "Projects" and "Modes of computation". Each side column has a centred title and a small Lichen end caption describing its axis (*resolving → questioning*, *direct → ambient*). Below 760px the chart scrolls horizontally instead of reflowing, so the three-column structure stays intact.
+The page runs top to bottom in one column. The masthead (the title alone) sits flush left. Next comes a wrapping row of controls and legend. Then the chart fills the full content width with three columns: modes of design on the left, projects in the centre, and modes of computation on the right, headed "Modes of design", "Projects" and "Modes of computation". Each side column has a centred title and a small Lichen end caption describing its axis (*resolving → questioning*, *direct → ambient*). When a mode column is sorted by connections, its modes run from the most-used at the top to the least-used at the bottom and its captions read *↑ most connected* and *↓ fewest*. Below 760px the chart scrolls horizontally instead of reflowing, so the three-column structure stays intact.
 
 ## Agent Prompt Guide
 
@@ -421,11 +421,12 @@ The roles are the same as Night canopy, with the triads inverted: pale fills, de
 **Role:** Showing the class map on a projector to people who haven't seen it. It's entered with the **Present** button or a `#present` link and left with Escape or **Exit**.
 
 ### Layout
-The page becomes one 16:9 screen with no scrolling: a strip at the top, then the chart filling the rest. The chart uses a wide 1560 × 800 viewBox. At 1280 × 720 that renders at about 0.785 px per unit and scales up on larger screens. The masthead, normal controls, legend and warnings are hidden.
+The page becomes one 16:9 screen with no scrolling: a strip at the top, then the chart filling the rest. The chart uses a wide 1560 × 800 viewBox. At 1280 × 720 that renders at about 0.785 px per unit and scales up on larger screens. The masthead, the Present button and warnings are hidden; the page's titled controls and legend stay, as the strip's second row.
 
 ### Strip
-- **Row 1:** the title in Inter Tight 700 at 24px on the left. On the right are the sort and filter toggles, then the **Lights down**, **Auto-cycle** and **Exit** pill buttons (Inter 13px, 100px radius, Mist surface, inverted when pressed).
-- **Row 2:** the cycle caption slot. At rest the line is empty, keeping its 22px height so the chart doesn't move, until the auto-cycle runs. It then shows the caption in Inter 500 at 17px in the text colour, for example *"Routes of Least Resistance · student 10"*: the project title and the student's name, because presentation pills show the title only. It is truncated with an ellipsis if too long.
+- **Row 1:** the title in Inter Tight 700 at 24px on the left. On the right are the **Lights down**, **Auto-cycle** and **Exit** pill buttons (Inter 13px, 100px radius, Mist surface, inverted when pressed).
+- **Row 2:** the page's control row, unchanged: the titled toggles ("Sort students", "Design modes", "Computation modes", "Show modes") and the legend (rank 1–3 threads and the mode bar). It is the same element as on the page, so both views always show the same selection.
+- **Row 3:** the cycle caption slot. At rest the line is empty, keeping its 22px height so the chart doesn't move, until the auto-cycle runs. It then shows the caption in Inter 500 at 17px in the text colour, for example *"Routes of Least Resistance · student 10"*: the project title and the student's name, because presentation pills show the title only. It is truncated with an ellipsis if too long.
 
 ### Chart sizes (SVG user units, with the size on screen at 1280 × 720)
 
